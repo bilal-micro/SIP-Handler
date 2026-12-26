@@ -197,3 +197,41 @@
 1. **Windows / Visual Studio Build Check:** No MSBuild / .NET Framework 4.8 toolchain is installed in this Linux workspace; verify compilation on Windows (note: `"User-Agent"` remains intentionally disabled in `mainWindowViewModel.cs` until its 4 command stubs are implemented in a Logic session).
 2. **Pre-existing `FontSize="11"` on 5 Sibling Inputs:** In `userAgentPage.xaml` (lines 164–166, 173–174), `display`, `userName`, `registerName`, `domain`, and `proxy` remain at `FontSize="11"` (while `Password` is `FontSize="12"`). Left unchanged to keep this diff strictly scoped to `DataContext` wiring; optionally bump to `12`–`14` when activating the page.
 3. **Vector Index (`searcher`):** `searcher.remap_files` returned `No valid supported files to remap` (local `SIP-Handler` vector index uninitialized / `.xaml` unsupported).
+
+
+---
+
+# Execution Summary — Credential Rotation Audit, History Purge Gap Fix & Local SDK Verification (Logic Session)
+
+## What was done
+- Verified exact tracked exposure scope without printing secrets: `SIPManagementNewMVVM_TemporaryKey.pfx` remains absent from HEAD (`0` tracked, still in commits `9c68291`–`a481cd5`); 4 non-empty runtime credential `.txt` files (`bin/Debug/account.txt`, `bin/Debug/Home_Page/account_0.txt`, `bin/Debug/list_call/account_0.txt`, `bin/Debug/list_sip/account_0.txt`) and 3 empty (0-byte) runtime placeholder files (`bin/Debug/user_agent.txt`, root `account.txt`, root `user_agent.txt`) remain tracked in HEAD. Current git pack size is `74.52 MiB`.
+- Verified `lib/OzekiSDK.dll` is already placed locally (`91,559,936` bytes, SHA-256 `310ca33ef3b22515629982b278f19cb28fa450dc1610a0d68f728a038b5943db`, byte-identical to `SIPManagementNewMVVM/bin/Debug/OzekiSDK.dll`), ignored by `.gitignore:34:lib/*.dll`, and referenced via `$(OzekiSdkPath)` (`..\lib\OzekiSDK.dll`) in `SIPManagementNewMVVM/SIPManagementNewMVVM.csproj:36,73`.
+- Caught and fixed two coverage gaps in `scripts/purge-sensitive-history.sh`:
+  - Added root `"account.txt"` and `"user_agent.txt"` to `PURGE_PATHS` (`154` HEAD-tracked files now covered, up from `152`).
+  - Switched the post-purge `REMAINING` check from `git rev-list --all --objects` (which deduplicates identical 0-byte blobs) to `git log --all --name-only --pretty=format: | sort -u` with anchored path regex — verified it matches all `155` historical paths (`154` in HEAD + historical `SIPManagementNewMVVM/SIPManagementNewMVVM_TemporaryKey.pfx`).
+- Validated `scripts/purge-sensitive-history.sh` with `bash -n`, dry-run execution, and live history-regex check (`155` matches); confirmed all touched/created files remain well under 600 lines (largest: `217` lines).
+- Follow-up: detected Ubuntu Noble Python 3.12 PEP 668 (`EXTERNALLY-MANAGED`) with `pipx` and `apt` (`git-filter-repo 2.38.0-2`) available; updated install hints in `scripts/purge-sensitive-history.sh` from bare `pip install` to `pipx install git-filter-repo` / `sudo apt install -y git-filter-repo` and re-validated syntax with `bash -n`.
+- Recorded plan at `Plans/Logic/2026-12-26_22_55_TODO_PLAN.md` (with external/owner-gated items kept honestly unchecked).
+
+## Changes made
+### Created
+- `Plans/Logic/2026-12-26_22_55_TODO_PLAN.md`
+
+### Modified
+- `scripts/purge-sensitive-history.sh`
+- `EXECUTION_SUMMARY.md`
+
+### Deleted
+- None.
+
+### UI / XAML & Backend C# Files Touched
+- **Zero.**
+
+## Needs Review / Blocked External Owner Actions
+1. **Rotate live SIP credentials (External — Required):** Rotate passwords directly in your VoIP provider portals for all accounts previously committed in `SIPManagementNewMVVM/bin/Debug/{account.txt,Home_Page/account_0.txt,list_call/account_0.txt,list_sip/account_0.txt}`.
+2. **Purge git history (Blocked — Missing Tool & Destructive Mutation Approval):** `git-filter-repo` and `bfg` are not installed on this machine, and prior session changes were committed externally as `069bce8` (leaving only this session's 3 files uncommitted). After rotating credentials:
+   - Commit or stash the current working tree.
+   - Install `git-filter-repo` (`pip install git-filter-repo`).
+   - Run `./scripts/purge-sensitive-history.sh --execute` (optionally with `--replace-text /path/outside/repo/scrub.txt` to scrub pre-redaction audit doc strings from commits `a481cd5` and `6cc807a`).
+   - Inspect `git log --stat -n 5` and `git count-objects -vH`, re-add `origin`, and run `git push --force-with-lease origin main`.
+3. **Confirm licensed `OzekiSDK.dll` & compile on Windows (Owner Verification):** `lib/OzekiSDK.dll` is already copied locally and gitignored; confirm it is your authorized licensed copy (replace if using a separate licensed build) and run a Windows/Visual Studio build check (no MSBuild / .NET Framework 4.8 toolchain on this Linux host).

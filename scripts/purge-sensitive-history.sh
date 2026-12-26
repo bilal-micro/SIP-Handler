@@ -58,6 +58,8 @@ PURGE_PATHS=(
   "SIPManagementNewMVVM/SIPManagementNewMVVM.csproj.user"
   ".vs/"
   "packages/"
+  "account.txt"
+  "user_agent.txt"
 )
 
 SDK_SRC="SIPManagementNewMVVM/bin/Debug/OzekiSDK.dll"
@@ -98,13 +100,13 @@ if [[ "$EXECUTE" != true ]]; then
   echo "To run the local history purge:"
   echo "  1. Rotate live SIP passwords in your VoIP provider portals first."
   echo "  2. Commit or stash all local changes so working tree is clean."
-  echo "  3. Install git-filter-repo (e.g., pip install git-filter-repo)."
+  echo "  3. Install git-filter-repo (e.g., pipx install git-filter-repo or sudo apt install git-filter-repo)."
   echo "  4. Re-run: scripts/purge-sensitive-history.sh --execute"
   exit 0
 fi
 
 if ! command -v git-filter-repo >/dev/null 2>&1; then
-  echo "ERROR: git-filter-repo is not installed. Install via 'pip install git-filter-repo' or your OS package manager." >&2
+  echo "ERROR: git-filter-repo is not installed. On Ubuntu/Debian (PEP 668), install via 'pipx install git-filter-repo' or 'sudo apt install -y git-filter-repo'." >&2
   exit 1
 fi
 
@@ -136,7 +138,7 @@ if [[ -n "$REPLACE_TEXT_FILE" ]]; then
 fi
 
 echo "[STEP 3/3] Verifying purged paths no longer exist in git history ..."
-REMAINING="$(git rev-list --all --objects | grep -E 'SIPManagementNewMVVM/(bin|obj|publish)/|SIPManagementNewMVVM_TemporaryKey\.pfx|SIPManagementNewMVVM\.csproj\.user|^\S+ (\.vs|packages)/' || true)"
+REMAINING="$(git log --all --name-only --pretty=format: | sort -u | grep -E '^SIPManagementNewMVVM/(bin|obj|publish)/|^SIPManagementNewMVVM/(SIPManagementNewMVVM_TemporaryKey\.pfx|SIPManagementNewMVVM\.csproj\.user)$|^(\.vs|packages)/|^(account|user_agent)\.txt$' || true)"
 if [[ -n "$REMAINING" ]]; then
   echo "WARN: Some matching objects remain:" >&2
   echo "$REMAINING" | head -n 20 >&2
