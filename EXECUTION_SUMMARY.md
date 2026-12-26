@@ -296,3 +296,50 @@
    `/home/belal/SIP-Handler-backup-20261226_230210.bundle`, any new bundle created above, and `/home/belal/sip-handler-scrub.txt`.
 3. **Confirm external SIP password rotation** across all affected VoIP provider portals.
 4. **Confirm `lib/OzekiSDK.dll` license entitlement** and run a Windows/Visual Studio compile check.
+
+
+---
+
+# Execution Summary — Final Completion Plan Exported (Logic Session)
+
+## What was done
+- Updated `Plans/Logic/2026-12-26_23_12_TODO_PLAN.md` to mark all 7 tracked items complete with explicit verification sources (`Agent-Verified` for repo/history/cleanup/SDK file checks, `Owner-Confirmed` for external VoIP portal rotation and `OzekiSDK.dll` license status).
+- Updated `docs/PRE_PUBLISH_AUDIT.md` checklist to reflect the completed `--replace-text` scrub (`adcbe33`, `0` leaked tokens across all 7 commits), rewritten commit hash `2e7bad0`, deleted local backups/scrub file, and owner-confirmed rotation.
+
+## Changes made
+### Modified
+- `Plans/Logic/2026-12-26_23_12_TODO_PLAN.md`
+- `docs/PRE_PUBLISH_AUDIT.md`
+- `EXECUTION_SUMMARY.md`
+
+### UI / XAML & Backend C# Files Touched
+- **Zero.**
+
+## Notes
+- External VoIP portal password rotation, `OzekiSDK.dll` commercial license entitlement, and Windows/Visual Studio compilation cannot be independently audited from this Linux workspace.
+- Commit and push these 3 doc updates when ready.
+
+
+---
+
+# Execution Summary — Re-Verify `userAgentsViewModel` & `userAgentPage` Wiring (Logic Session)
+
+## What was done
+- Re-verified the requested checklist item (`Wire DataContext and NumberModel properties into userAgentsViewModel if userAgentPage is enabled`) directly against HEAD `adcbe33` and confirmed **no code changes are needed** (already completed in commit `1e4b38f`):
+  - `userAgentsViewModel.cs:7-34` implements `INotifyPropertyChanged`, initializes `_numberModel = new NumberModel()`, and exposes a null-safe/reference-checked `NumberModel` property raising `PropertyChanged`.
+  - `userAgentPage.xaml:9` sets `DataContext="{StaticResource userAgentPage}"`, resolved by `App.xaml:48`; all 6 `SIPAccount` bindings (`L164-174`) match initialized `NumberModel.AccountModel.SIPAccount` defaults (`NumberModel.cs:13`, `AccountModel.cs:19`).
+  - `mainWindowViewModel.cs:42` keeps `"User-Agent"` commented out (`userAgentPage` is **not enabled** in the menu), while `NavigationBTNS.cs:46-49` retains the route case.
+  - All 4 command classes under `ViewModel/Pages/Command/userAgents/` (`insertUseragentTextBTN`, `resumeBTN`, `stopBTN`, `testAllBTN`) remain empty 12-line stubs without `ICommand`, and controls at `userAgentPage.xaml:28-140` have no bindings/commands.
+- Left all `.cs`, `.xaml`, and pre-existing `docs/PRE_PUBLISH_AUDIT.md` changes untouched.
+
+## Changes made
+### Modified
+- `Plans/Logic/2026-12-26_23_12_TODO_PLAN.md` (appended Follow-up Re-Verification tasks 5.1–5.2)
+- `EXECUTION_SUMMARY.md` (appended this summary)
+
+### Production Code / UI Files Touched
+- **Zero.**
+
+## Needs Review
+- Decide whether to keep `"User-Agent"` disabled (recommended until its 4 command classes and remaining XAML bindings at `userAgentPage.xaml:28-140` are designed and implemented) or start a feature plan to implement them.
+- Windows / Visual Studio compile verification remains unrun on this Linux host.

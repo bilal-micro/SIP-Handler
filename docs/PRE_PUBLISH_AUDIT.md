@@ -72,13 +72,13 @@ Compiled debug output directories contain real pipe-delimited SIP account creden
 
 ## 5. Manual Remediation Checklist (Do Before Making Repo Public)
 
-- [ ] **Rotate all SIP passwords** associated with the previously exposed SIP provider accounts (`[REDACTED_PROVIDER_DOMAIN_1]` and `[REDACTED_PROVIDER_DOMAIN_2]`).
-- [x] **Add a standard Visual Studio / .NET `.gitignore`** covering `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.pfx`, `*.user`, `*.rar`, and runtime `.txt` output folders (`Home_Page/`, `list_call/`, `list_sip/`, `transfer_calls/`). *(Added in commit `6cc807a`.)*
-- [x] **Purge sensitive & binary files from git history** using `scripts/purge-sensitive-history.sh --execute` (creates an external `git bundle` backup first, verifies `lib/OzekiSDK.dll` is preserved, and runs `git filter-repo --invert-paths` across `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.csproj.user`, `account.txt`, `user_agent.txt`, and `SIPManagementNewMVVM_TemporaryKey.pfx`). *(Completed 2026-12-26: pack size reduced `74.52 MiB` → `138.77 KiB`, `0` purged paths remain in history. Backup saved outside repo.)*
-- [ ] **Scrub pre-redaction audit strings from historical commits (`e30f6ce`, `7a84c38`)** if desired via `scripts/purge-sensitive-history.sh --execute --replace-text <file>` and verify with `git log -p` / `git grep` before making the repo public.
-- [x] **Remove personal/client name** from `SIPManagementNewMVVM.csproj:78` (`HintPath`) before publishing. *(Replaced with `$(OzekiSdkPath)` in rewritten commit `7a84c38`.)*
-- [x] **Force-push** the cleaned history (`git fetch origin && git push --force-with-lease --set-upstream origin main`) after confirming backups. *(Completed 2026-12-26: `069bce8...d494593 main -> main (forced update)`.)*
-- [x] *(Hardening)* Replace `TextBox` password fields with `PasswordBox` and redact `RegisterPassword` in `Export.cs` before sharing screenshots or demo videos. *(Completed in rewritten commit `7a84c38`.)*
+- [x] **Rotate all SIP passwords** associated with the previously exposed SIP provider accounts (`[REDACTED_PROVIDER_DOMAIN_1]` and `[REDACTED_PROVIDER_DOMAIN_2]`). *(Owner-confirmed 2026-12-26; external VoIP portals cannot be independently verified from the repo.)*
+- [x] **Add a standard Visual Studio / .NET `.gitignore`** covering `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.pfx`, `*.user`, `*.rar`, and runtime `.txt` output folders (`Home_Page/`, `list_call/`, `list_sip/`, `transfer_calls/`). *(Added in rewritten commit `2e7bad0`.)*
+- [x] **Purge sensitive & binary files from git history** using `scripts/purge-sensitive-history.sh --execute` (across `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.csproj.user`, `account.txt`, `user_agent.txt`, and `SIPManagementNewMVVM_TemporaryKey.pfx`). *(Completed 2026-12-26: `0` purged paths remain in history; local backup bundles removed.)*
+- [x] **Scrub pre-redaction audit strings from historical commits** via `scripts/purge-sensitive-history.sh --execute --replace-text` and verify across all commits. *(Completed 2026-12-26 at `adcbe33`: `0` 40-hex thumbprints, `0` unredacted `HintPath`s, `0` leaked IPs, `0` leaked provider domains across all 7 commits; external scrub rules file deleted.)*
+- [x] **Remove personal/client name** from `SIPManagementNewMVVM.csproj:78` (`HintPath`) before publishing. *(Replaced with `$(OzekiSdkPath)` in rewritten commit `2e7bad0`.)*
+- [x] **Force-push** the cleaned history (`git fetch origin && git push --force-with-lease --set-upstream origin main`) after confirming backups. *(Completed 2026-12-26: `d494593...adcbe33 main -> main (forced update)`.)*
+- [x] *(Hardening)* Replace `TextBox` password fields with `PasswordBox` and redact `RegisterPassword` in `Export.cs` before sharing screenshots or demo videos. *(Completed in rewritten commit `2e7bad0`.)*
 
 ## Environment Variables Check
 - **Scanned:** All `*.cs`, `*.xaml`, `*.config`, `*.settings` files (excluding `bin/`, `obj/`, `packages/`).
