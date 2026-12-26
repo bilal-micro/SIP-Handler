@@ -6,6 +6,7 @@
       xmlns:local="clr-namespace:SIPManagementNewMVVM.View.Pages"
       xmlns:helpers="clr-namespace:SIPManagementNewMVVM.View.Helpers"
       mc:Ignorable="d" 
+      DataContext="{StaticResource userAgentPage}"
       d:DesignHeight="450" d:DesignWidth="850"
       Title="userAgentPage">
 

@@ -28,7 +28,7 @@ Because each page XAML typically binds to its `App.xaml` `StaticResource` ViewMo
 | **SIP** | `SIPViewModel` | `insertTextBTN`, `startRegistBTN`, `pauseRegistBTN`, `StartFromZeroBTN`, `unRegistAllBTN`*, `UnRegistOneBTN`* | `RegistManyAccounts` (`Operation = false`) |
 | **Call Numbers** | `CallNumbersViewModel` | `insertAccountTextBTN`, `insertNumberTextBTN`, `startBTN`, `pauseBTN`, `startFromZeroBTN` | `CallManyNumbers` (`Operation = true`, `isTransfer = false`) |
 | **Transfer Calls** | `TransferCallsViewModel` | `insertNumberTextBTN`, `startBTN`, `stopBTN`, `hangUpBTN`, `openSP`, `unRegistBTN` (body commented out) | `TransferCalls` (`isTransfer = true`, `Mode`: `Attend`/`Blind`/`None`) |
-| **User-Agent** | `userAgentsViewModel` (empty) | Files exist on disk (`insertUseragentTextBTN`, `resumeBTN`, `stopBTN`, `testAllBTN`) but are **excluded** from `SIPManagementNewMVVM.csproj` | Unused stub |
+| **User-Agent** | `userAgentsViewModel` (`INotifyPropertyChanged`, `NumberModel`) | Command stubs compiled in `.csproj` (`insertUseragentTextBTN`, `resumeBTN`, `stopBTN`, `testAllBTN`) | Disabled in navigation until commands are implemented |
 
 *\*`UnRegistAllBTN` and `UnRegistOneBTN` properties exist on `SIPViewModel`, though the constructor only instantiates `StartRegistBTN`, `PauseRegistBTN`, `StartFromZeroBTN`, and `InsertTextBTN`.*
 

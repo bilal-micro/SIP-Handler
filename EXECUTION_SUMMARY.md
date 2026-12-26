@@ -38,7 +38,7 @@
 - **Zero** (`*.cs`, `*.xaml`, `*.csproj`, `App.config`, `packages.config`, and `bin/Debug/` remain completely untouched).
 
 ## Needs Review
-1. **CRITICAL Pre-Publish Cleanup:** Follow the manual checklist in `docs/PRE_PUBLISH_AUDIT.md` — rotate all exposed SIP passwords (`[REDACTED_PROVIDER_DOMAIN_2]`, `[REDACTED_PROVIDER_DOMAIN_1]`), add a `.gitignore`, and rewrite git history (`git filter-repo`) to purge `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, and `SIPManagementNewMVVM_TemporaryKey.pfx` before making this repo public.
+1. **CRITICAL Pre-Publish Cleanup:** Follow the manual checklist in `docs/PRE_PUBLISH_AUDIT.md` — rotate all exposed SIP passwords (previously exposed SIP provider domains redacted), add a `.gitignore`, and rewrite git history (`git filter-repo`) to purge `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, and `SIPManagementNewMVVM_TemporaryKey.pfx` before making this repo public.
 2. **External `HintPath`:** Update `SIPManagementNewMVVM/SIPManagementNewMVVM.csproj:78` manually to remove the sibling directory reference containing a personal/client name.
 3. **Browser Preview & GIF:** Open `showcase/demo.html` in a browser to verify animations visually (and optionally record a 15-second GIF for `showcase/preview.gif`).
 4. **Excalidraw Spot-Check:** Open the 4 `.excalidraw` files in `excalidraw.com` or VS Code Excalidraw to verify layout spacing meets your visual preference.
@@ -55,7 +55,7 @@
 - Centralized secret redaction in `SIPManagementNewMVVM/Model/DataHandel/Export.cs` (`RedactedSecret = "[REDACTED]"`, `FormatAccountLine(...)`), ensured target directories exist, removed undisposed `File.CreateText` handles in `ExportAttend`/`ExportBlind`, and routed `RegistOneAccount.cs`, `CallOneNumber.cs`, `RegistManyAccounts.cs`, and `Command/Home/ExportBTN.cs` through `Export.FormatAccountLine` so zero plaintext SIP passwords are written to logs.
 - Added read-only `AccountModel.MaskedPassword` for safe DataGrid display binding.
 - Created Logic plan `Plans/Logic/2026-12-26_22_34_TODO_PLAN.md` and UI handoff plan `Plans/Logic/2026-12-26_22_34_UI_PROMPT_PLAN.md` (strict workflow isolation: zero `.xaml` files edited).
-- Verified `SIPManagementNewMVVM.csproj` XML well-formedness, confirmed all modified files are well under 600 lines (largest: `236` lines), and confirmed zero `[REDACTED]`/`TemporaryKey`/plaintext-logging occurrences remain in source files.
+- Verified `SIPManagementNewMVVM.csproj` XML well-formedness, confirmed all modified files are well under 600 lines (largest: `236` lines), and confirmed zero personal-path/`TemporaryKey`/plaintext-logging occurrences remain in source files.
 
 ## Changes made
 ### Created
@@ -128,3 +128,72 @@
 1. **Windows / Visual Studio Build & Visual Check:** No MSBuild / .NET Framework 4.8 toolchain is available in this Linux workspace. Build the solution on Windows after placing `lib/OzekiSDK.dll`, and verify dark-theme `PasswordBox` borders, padding, masking dots, two-way typing, and `DataGrid` `MaskedPassword` display on `HomePage`, `TransferCallPage`, `SIPPage`, and `CallNumbersPage`.
 2. **Optional Reveal Toggle:** If a show/hide eye button is wanted later, switch `Style="{StaticResource MaterialDesignPasswordBox}"` to `MaterialDesignRevealPasswordBox` (also confirmed present in `MaterialDesignThemes.Wpf` 4.6.1).
 3. **`userAgentPage` ViewModel Stub (Pre-existing):** `userAgentPage.xaml` has no `DataContext` binding and `userAgentsViewModel.cs` is an empty stub without `NumberModel`. Left untouched per UI-only isolation; address in a Logic session if that page is activated.
+
+
+---
+
+# Execution Summary — User-Agent ViewModel Wiring, Docs Redaction & History Purge Prep (Logic Session)
+
+## What was done
+- Implemented `INotifyPropertyChanged` and a non-null `NumberModel` property (initialized to `new NumberModel()` in constructor with null-safe setter and `RaisePropertyChangedEvent`) in `SIPManagementNewMVVM/ViewModel/Pages/userAgentsViewModel.cs` to satisfy the `NumberModel.AccountModel.SIPAccount.*` bindings in `userAgentPage.xaml`. Kept `"User-Agent"` commented out in `mainWindowViewModel.cs` because its 4 command classes remain stubs.
+- Updated `docs/context/01_architecture_and_mvvm.md` to accurately reflect the `userAgentsViewModel` wiring and `.csproj` command entries.
+- Created UI handoff plan `Plans/Logic/2026-12-26_22_45_UI_PROMPT_PLAN.md` specifying adding `DataContext="{StaticResource userAgentPage}"` to `SIPManagementNewMVVM/View/Pages/userAgentPage.xaml` (strict Logic Planner isolation: zero `.xaml` files edited).
+- Redacted all remaining SIP provider domains, proxy IPs, ClickOnce certificate thumbprint, and external personal/client folder references from `docs/PRE_PUBLISH_AUDIT.md` and `EXECUTION_SUMMARY.md`, and updated checklist statuses in `docs/PRE_PUBLISH_AUDIT.md` to reflect commit `6cc807a`.
+- Preserved the local 88 MB `OzekiSDK.dll` at gitignored `lib/OzekiSDK.dll` ahead of future history purging, confirmed `SIPManagementNewMVVM_TemporaryKey.pfx` remains absent from HEAD (`0` tracked), and created dry-run-by-default `scripts/purge-sensitive-history.sh` (validated with `bash -n` and dry-run execution) to create an external `git bundle` backup, purge all 152 tracked artifact/credential files + historical `.pfx` via `git filter-repo`, optionally scrub historical doc commits via `--replace-text`, and verify clean history without force-pushing automatically.
+- Verified zero sensitive token matches remain across working-tree docs, plans, scripts, showcase, and source files, and confirmed every modified/created file is well under 600 lines (largest: `153` lines).
+
+## Changes made
+### Created
+- `Plans/Logic/2026-12-26_22_45_TODO_PLAN.md`
+- `Plans/Logic/2026-12-26_22_45_UI_PROMPT_PLAN.md`
+- `scripts/purge-sensitive-history.sh`
+- `lib/OzekiSDK.dll` *(gitignored local copy preserved from `SIPManagementNewMVVM/bin/Debug/OzekiSDK.dll`)*
+
+### Modified
+- `SIPManagementNewMVVM/ViewModel/Pages/userAgentsViewModel.cs`
+- `docs/context/01_architecture_and_mvvm.md`
+- `docs/PRE_PUBLISH_AUDIT.md`
+- `EXECUTION_SUMMARY.md`
+
+### Deleted
+- None (`SIPManagementNewMVVM/SIPManagementNewMVVM_TemporaryKey.pfx` was already deleted from HEAD in commit `6cc807a`).
+
+### UI / XAML Files Touched
+- **Zero** (`userAgentPage.xaml` `DataContext` wiring is handed off via `Plans/Logic/2026-12-26_22_45_UI_PROMPT_PLAN.md`).
+
+## Needs Review / Manual Actions Required
+1. **Rotate Live SIP Credentials (Manual — External):** Rotate passwords in your VoIP provider portals for all SIP accounts previously exposed in git history (`SIPManagementNewMVVM/bin/Debug/*.txt`).
+2. **Run Git History Purge (Manual — Requires Owner Execution):** Commit your current working-tree changes, install `git-filter-repo` (`pip install git-filter-repo`), and run `./scripts/purge-sensitive-history.sh --execute` (optionally with `--replace-text /path/outside/repo/scrub.txt` to also scrub redacted domains/IP/thumbprint from earlier doc commits `a481cd5` and `6cc807a`). After verifying `git log --stat`, re-add `origin` and run `git push --force-with-lease origin main`.
+3. **Wire `userAgentPage.xaml` `DataContext` (UI Chat Handoff):** Run `Plans/Logic/2026-12-26_22_45_UI_PROMPT_PLAN.md` in a UI chat to add `DataContext="{StaticResource userAgentPage}"` to `userAgentPage.xaml`. Enable `"User-Agent"` in `mainWindowViewModel.cs` only after its 4 command classes are implemented.
+4. **Windows / Visual Studio Compile Check:** No MSBuild / .NET Framework 4.8 toolchain is installed in this Linux workspace; verify build on Windows (`lib/OzekiSDK.dll` is now in place).
+5. **Vector Index (`searcher`):** `searcher.remap_files` returned `No valid supported files to remap` (local `SIP-Handler` vector index is not initialized / extensions unsupported).
+
+---
+
+# Execution Summary — Wire `DataContext` on `userAgentPage.xaml` (UI Session)
+
+## What was done
+- Added `DataContext="{StaticResource userAgentPage}"` to the root `<Page>` element in `SIPManagementNewMVVM/View/Pages/userAgentPage.xaml` (line 9), matching `HomePage.xaml`, `SIPPage.xaml`, `CallNumbersPage.xaml`, and `TransferCallPage.xaml`.
+- Verified via Python `xml.etree.ElementTree` that `SIPManagementNewMVVM/App.xaml` registers `<VMPage:userAgentsViewModel x:Key="userAgentPage" />`, `userAgentPage.xaml` is well-formed XML, and all 6 `NumberModel.AccountModel.SIPAccount.*` two-way bindings (`DisplayName`, `UserName`, `RegisterName`, `RegisterPassword` via `helpers:PasswordBoxAssistant.BindPassword="True"` + `BoundPassword` on `x:Name="Password"`, `DomainServerHost`, and `OutboundProxy`) resolve against `userAgentsViewModel` -> `NumberModel` -> `AccountModel` -> `SIPAccount`.
+- Confirmed via `gitter.git_diff` that `mainWindowViewModel.cs` (keeping `"User-Agent"` commented out) and all other backend/ViewModel/Model C# files were untouched in this session.
+- Created and completed UI execution plan `Plans/UI/2026-12-26_22_52_TODO_PLAN.md`.
+- Attempted `searcher.remap_files` on `SIPManagementNewMVVM/View/Pages/userAgentPage.xaml`; returned `No valid supported files to remap`.
+
+## Changes made
+### Created
+- `Plans/UI/2026-12-26_22_52_TODO_PLAN.md`
+
+### Modified
+- `SIPManagementNewMVVM/View/Pages/userAgentPage.xaml`
+- `EXECUTION_SUMMARY.md`
+
+### Deleted
+- None.
+
+### Backend / Logic Files Touched
+- **Zero** (`mainWindowViewModel.cs`, `userAgentsViewModel.cs`, `Model/`, and `ViewModel/` were not modified in this session).
+
+## Needs Review / Manual Actions Required
+1. **Windows / Visual Studio Build Check:** No MSBuild / .NET Framework 4.8 toolchain is installed in this Linux workspace; verify compilation on Windows (note: `"User-Agent"` remains intentionally disabled in `mainWindowViewModel.cs` until its 4 command stubs are implemented in a Logic session).
+2. **Pre-existing `FontSize="11"` on 5 Sibling Inputs:** In `userAgentPage.xaml` (lines 164–166, 173–174), `display`, `userName`, `registerName`, `domain`, and `proxy` remain at `FontSize="11"` (while `Password` is `FontSize="12"`). Left unchanged to keep this diff strictly scoped to `DataContext` wiring; optionally bump to `12`–`14` when activating the page.
+3. **Vector Index (`searcher`):** `searcher.remap_files` returned `No valid supported files to remap` (local `SIP-Handler` vector index uninitialized / `.xaml` unsupported).

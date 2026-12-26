@@ -23,10 +23,10 @@ Compiled debug output directories contain real pipe-delimited SIP account creden
 
 | File Path | Lines / Size | Domains / Proxies Detected (Credentials Redacted) |
 |---|---|---|
-| `SIPManagementNewMVVM/bin/Debug/account.txt` | 9 lines (796 B) | `[REDACTED_PROVIDER_DOMAIN_2]` / proxy `[REDACTED_PROXY_IP]:5060` (multiple extensions + plaintext passwords) |
-| `SIPManagementNewMVVM/bin/Debug/Home_Page/account_0.txt` | 2 lines (160 B) | `[REDACTED_PROVIDER_DOMAIN_1]:5060` / proxy `[REDACTED_PROVIDER_DOMAIN_1]` (plaintext credentials) |
-| `SIPManagementNewMVVM/bin/Debug/list_call/account_0.txt` | 78 lines (5,753 B) | `[REDACTED_PROVIDER_DOMAIN_2]` / proxy `[REDACTED_PROXY_IP]:5060` (repeated account export records + plaintext passwords) |
-| `SIPManagementNewMVVM/bin/Debug/list_sip/account_0.txt` | 16 lines (737 B) | `[REDACTED_PROVIDER_DOMAIN_2]` / proxy `[REDACTED_PROXY_IP]:5060` (plaintext passwords) |
+| `SIPManagementNewMVVM/bin/Debug/account.txt` | 9 lines (796 B) | `[REDACTED_PROVIDER_DOMAIN_1]` / proxy `[REDACTED_PROXY_IP]:5060` (multiple extensions + plaintext passwords) |
+| `SIPManagementNewMVVM/bin/Debug/Home_Page/account_0.txt` | 2 lines (160 B) | `[REDACTED_PROVIDER_DOMAIN_2]:5060` / proxy `[REDACTED_PROVIDER_DOMAIN_2]` (plaintext credentials) |
+| `SIPManagementNewMVVM/bin/Debug/list_call/account_0.txt` | 78 lines (5,753 B) | `[REDACTED_PROVIDER_DOMAIN_1]` / proxy `[REDACTED_PROXY_IP]:5060` (repeated account export records + plaintext passwords) |
+| `SIPManagementNewMVVM/bin/Debug/list_sip/account_0.txt` | 16 lines (737 B) | `[REDACTED_PROVIDER_DOMAIN_1]` / proxy `[REDACTED_PROXY_IP]:5060` (plaintext passwords) |
 
 > **Why deleting in a new commit is NOT enough:** These files exist in the existing git history (`9c68291` → `42a3bfd`). After rotating the affected SIP passwords, rewrite history using `git filter-repo` or BFG Repo-Cleaner before publishing.
 
@@ -36,7 +36,7 @@ Compiled debug output directories contain real pipe-delimited SIP account creden
 
 | File / Directory | Details |
 |---|---|
-| `SIPManagementNewMVVM/SIPManagementNewMVVM_TemporaryKey.pfx` | ClickOnce code-signing certificate (1,668 B) committed to git. Also referenced in `SIPManagementNewMVVM/SIPManagementNewMVVM.csproj:59,62,218` (`ManifestCertificateThumbprint` = `[REDACTED_THUMBPRINT]`). |
+| `SIPManagementNewMVVM/SIPManagementNewMVVM_TemporaryKey.pfx` | ClickOnce code-signing certificate (1,668 B) committed to git. Previously referenced in `SIPManagementNewMVVM/SIPManagementNewMVVM.csproj:59,62,218` (`ManifestCertificateThumbprint` = `[REDACTED_THUMBPRINT]`). Removed from working tree & `.csproj` in commit `6cc807a`; still present in earlier git history until purged. |
 | `.gitignore` | **Missing.** No `.gitignore` exists at repository root. |
 | `SIPManagementNewMVVM/bin/` (19 files) | Contains compiled binaries (`SIPManagementNewMVVM.exe`, `OzekiSDK.dll`, `*.pdb`), a 2.2 MB archive (`Debug.rar`), and the leaked `.txt` files above. Verify whether `OzekiSDK.dll` licensing permits public redistribution. |
 | `SIPManagementNewMVVM/obj/` (79 files) | Auto-generated MSBuild cache/intermediate files. |
@@ -51,7 +51,7 @@ Compiled debug output directories contain real pipe-delimited SIP account creden
 
 | File & Line | Finding |
 |---|---|
-| `SIPManagementNewMVVM/SIPManagementNewMVVM.csproj:78` | `<HintPath>..\..\<redacted-sibling-folder>\bin\Debug\net48\OzekiSDK.dll</HintPath>` — references a sibling local directory containing an individual/client name (`[REDACTED]`) and fails to resolve on clean clones. |
+| `SIPManagementNewMVVM/SIPManagementNewMVVM.csproj:78` | `<HintPath>..\..\<redacted-sibling-folder>\bin\Debug\net48\OzekiSDK.dll</HintPath>` — previously referenced a sibling local directory containing an individual/client name (`[REDACTED]`) and failed to resolve on clean clones. Replaced with configurable `$(OzekiSdkPath)` defaulting to `..\lib\OzekiSDK.dll` in commit `6cc807a`. |
 
 **Recommendation:** Move SDK reference resolution to a documented local `lib/` folder (gitignored if proprietary) or a NuGet feed, and update `HintPath` accordingly.
 
@@ -72,22 +72,13 @@ Compiled debug output directories contain real pipe-delimited SIP account creden
 
 ## 5. Manual Remediation Checklist (Do Before Making Repo Public)
 
-- [ ] **Rotate all SIP passwords** associated with `[REDACTED_PROVIDER_DOMAIN_2]` and `[REDACTED_PROVIDER_DOMAIN_1]`.
-- [ ] **Add a standard Visual Studio / .NET `.gitignore`** covering `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.pfx`, `*.user`, `*.rar`, and runtime `.txt` output folders (`Home_Page/`, `list_call/`, `list_sip/`, `transfer_calls/`).
-- [ ] **Purge sensitive & binary files from git history**, e.g.:
-  ```bash
-  git filter-repo --invert-paths \
-    --path SIPManagementNewMVVM/bin/ \
-    --path SIPManagementNewMVVM/obj/ \
-    --path SIPManagementNewMVVM/publish/ \
-    --path SIPManagementNewMVVM/SIPManagementNewMVVM_TemporaryKey.pfx \
-    --path .vs/ \
-    --path packages/
-  ```
-- [ ] **Check `git log -p`** (and `git grep`) after rewriting history to verify no proxy IPs (`[REDACTED_PROXY_IP]`), provider domains, or passwords remain.
-- [ ] **Remove personal/client name** from `SIPManagementNewMVVM.csproj:78` (`HintPath`) before publishing.
-- [ ] **Force-push** the cleaned history only after confirming backups, and consider regenerating the ClickOnce manifest key if needed.
-- [ ] *(Optional hardening)* Replace `TextBox` password fields with `PasswordBox` and redact `RegisterPassword` in `Export.cs` before sharing screenshots or demo videos.
+- [ ] **Rotate all SIP passwords** associated with the previously exposed SIP provider accounts (`[REDACTED_PROVIDER_DOMAIN_1]` and `[REDACTED_PROVIDER_DOMAIN_2]`).
+- [x] **Add a standard Visual Studio / .NET `.gitignore`** covering `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.pfx`, `*.user`, `*.rar`, and runtime `.txt` output folders (`Home_Page/`, `list_call/`, `list_sip/`, `transfer_calls/`). *(Added in commit `6cc807a`.)*
+- [ ] **Purge sensitive & binary files from git history** using `scripts/purge-sensitive-history.sh --execute` (creates an external `git bundle` backup first, verifies `lib/OzekiSDK.dll` is preserved, and runs `git filter-repo --invert-paths` across `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.csproj.user`, and `SIPManagementNewMVVM_TemporaryKey.pfx`). Optionally pass `--replace-text <file>` to scrub historical audit commits as well.
+- [ ] **Check `git log -p`** (and `git grep`) after rewriting history to verify no proxy IPs (`[REDACTED_PROXY_IP]`), provider domains, certificate thumbprints, or passwords remain anywhere in git history.
+- [x] **Remove personal/client name** from `SIPManagementNewMVVM.csproj:78` (`HintPath`) before publishing. *(Replaced with `$(OzekiSdkPath)` in commit `6cc807a`.)*
+- [ ] **Force-push** the cleaned history (`git push --force-with-lease origin main`) only after confirming backups, and consider regenerating the ClickOnce manifest key if needed.
+- [x] *(Hardening)* Replace `TextBox` password fields with `PasswordBox` and redact `RegisterPassword` in `Export.cs` before sharing screenshots or demo videos. *(Completed in commit `6cc807a`.)*
 
 ## Environment Variables Check
 - **Scanned:** All `*.cs`, `*.xaml`, `*.config`, `*.settings` files (excluding `bin/`, `obj/`, `packages/`).
