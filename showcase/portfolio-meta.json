@@ -1,0 +1,36 @@
+{
+  "githubDescription": "Multi-threaded C# WPF (.NET 4.8) VoIP workbench for bulk SIP registration, concurrent dialing, and Attended/Blind call transfers via Ozeki SDK.",
+  "githubTopics": [
+    "csharp",
+    "wpf",
+    "dotnet-framework",
+    "mvvm",
+    "voip",
+    "sip",
+    "ozeki-sdk",
+    "telephony",
+    "call-transfer",
+    "material-design"
+  ],
+  "title": "SIP-Handler",
+  "tagline": "Multi-threaded Windows desktop workbench for bulk SIP verification, concurrent dialing, and automated call transfers.",
+  "problem": "Validating large batches of SIP trunks, outbound routes, and transfer behaviors manually in single-line softphones is slow and misses real concurrency failures, provider status-code edge cases, and call-handoff regressions.",
+  "solution": "Built a standalone WPF MVVM control plane over the Ozeki VoIP SIP SDK that chains multi-threaded SIP registration (RegistManyAccounts), concurrent outbound dialing (CallManyNumbers), and automated Attended/Blind call transfers (TransferCalls) with lock-guarded flat-file status logging.",
+  "architectureHighlights": [
+    "Event-chained VoIP pipeline linking RegistManyAccounts.registEvent -> CallManyNumbers.callStartEvent -> TransferCalls.CallAccepted",
+    "Configurable Task.Run worker pools with cooperative StartStopState pause/resume and staggered startup delays",
+    "Runtime SIP status-code guardrails (errorCode stop-on-error, codeStop1 single-call hangup, codeStopAll queue halt) plus RefreshAccount recovery",
+    "Thread-safe categorized log persistence in Export.cs using dedicated lock monitors for registrations, calls, and Attended/Blind transfers",
+    "MaterialDesign dark-mode desktop UI powered by INotifyPropertyChanged models and decoupled ICommand classes across four operational workspaces"
+  ],
+  "techStack": [
+    "C#",
+    ".NET Framework 4.8",
+    "WPF (XAML)",
+    "MVVM",
+    "Ozeki VoIP SIP SDK",
+    "MaterialDesignThemes 4.6.1",
+    "MaterialDesignColors 2.0.9",
+    "Task Parallel Library (TPL)"
+  ]
+}

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP-Handler — Interactive VoIP Architecture Simulator</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.82);
+      --panel-border: rgba(148, 163, 184, 0.16);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --grid: rgba(56, 189, 248, 0.055);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 18%, rgba(167, 139, 250, 0.13), transparent 38%),
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px, 100% 100%;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.4;
+    }
+
+    .container { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 20px; border-radius: 14px;
+      background: var(--panel); border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--panel-border);
+    }
+    .scenarios, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button {
+      cursor: pointer; border: 1px solid var(--panel-border); border-radius: 9px;
+      padding: 8px 14px; font-size: 0.82rem; font-weight: 600;
+      background: rgba(30, 41, 59, 0.8); color: var(--text);
+      transition: all 0.18s ease;
+    }
+    button:hover { border-color: rgba(56, 189, 248, 0.5); background: rgba(30, 41, 59, 1); }
+    button.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(139, 92, 246, 0.28));
+      border-color: var(--cyan); color: #f8fafc;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+    }
+    button.primary {
+      background: var(--cyan); color: #082f49; border-color: var(--cyan);
+    }
+    button.primary:hover { filter: brightness(1.08); }
+
+    .workspace { display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
+
+    .stage-card, .log-card {
+      background: var(--panel); border: 1px solid var(--panel-border);
+      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; border-bottom: 1px solid var(--panel-border);
+      font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .progress-wrap { height: 3px; background: rgba(148, 163, 184, 0.12); width: 100%; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--violet)); transition: width 0.25s ease; }
+
+    svg { width: 100%; height: auto; display: block; padding: 8px; }
+    .edge { stroke: rgba(148, 163, 184, 0.26); stroke-width: 2; fill: none; stroke-dasharray: 5 5; }
+    .edge.active { stroke: var(--cyan); stroke-width: 2.6; stroke-dasharray: none; filter: url(#glow); }
+    .edge.error { stroke: var(--rose); stroke-width: 2.6; stroke-dasharray: none; filter: url(#glow-err); }
+    .edge.ok { stroke: var(--emerald); stroke-width: 2.6; stroke-dasharray: none; }
+
+    .node rect.body {
+      fill: rgba(15, 23, 42, 0.96); stroke: rgba(148, 163, 184, 0.28); stroke-width: 1.5;
+      transition: all 0.22s ease;
+    }
+    .node.idle rect.body { stroke: rgba(148, 163, 184, 0.25); }
+    .node.processing rect.body { stroke: var(--cyan); stroke-width: 2.4; filter: url(#glow); }
+    .node.success rect.body { stroke: var(--emerald); stroke-width: 2.2; filter: url(#glow-ok); }
+    .node.error rect.body { stroke: var(--rose); stroke-width: 2.4; filter: url(#glow-err); }
+
+    .node text.title { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+    .node text.sub { fill: #94a3b8; font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .node text.status { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .node.idle .status { fill: #64748b; }
+    .node.processing .status { fill: var(--cyan); }
+    .node.success .status { fill: var(--emerald); }
+    .node.error .status { fill: var(--rose); }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 16px;
+      border-top: 1px solid var(--panel-border); font-size: 0.74rem; color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 8px; height: 8px; border-radius: 999px; }
+
+    .log-list {
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      max-height: 430px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .log-item {
+      padding: 8px 10px; border-radius: 8px; font-size: 0.72rem;
+      background: rgba(2, 6, 23, 0.7); border-left: 3px solid var(--cyan);
+      animation: slideIn 0.22s ease;
+    }
+    .log-item.success { border-left-color: var(--emerald); }
+    .log-item.error { border-left-color: var(--rose); }
+    .log-item.info { border-left-color: var(--violet); }
+    .log-meta { display: flex; justify-content: space-between; color: #94a3b8; margin-bottom: 3px; font-size: 0.66rem; }
+    .log-msg { color: #e2e8f0; word-break: break-word; }
+    .log-payload { color: #7dd3fc; margin-top: 4px; font-size: 0.66rem; word-break: break-all; }
+    .empty { color: #64748b; font-size: 0.78rem; padding: 16px 8px; text-align: center; }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding: 10px 12px; border-top: 1px solid var(--panel-border);
+      background: rgba(2, 6, 23, 0.45);
+    }
+    .metric { text-align: center; }
+    .metric strong { display: block; font-size: 1rem; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .metric span { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    @keyframes slideIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    footer { text-align: center; font-size: 0.74rem; color: #64748b; padding: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1><span class="dot"></span> SIP-Handler — Interactive Flow Simulator</h1>
+        <p>WPF (.NET 4.8) MVVM &bull; Ozeki VoIP SIP SDK &bull; Event-Chained Registration, Dialing &amp; Call Transfer</p>
+      </div>
+      <div class="badge-row">
+        <span class="pill">UDP / TCP SIP</span>
+        <span class="pill">Task.Run Worker Pool</span>
+        <span class="pill">Attend / Blind Transfer</span>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="scenarios" id="scenarioBtns">
+        <button data-scenario="standard" class="active">Run Standard Flow</button>
+        <button data-scenario="burst">High Concurrency / Attended Transfer</button>
+        <button data-scenario="failure">Failure &amp; Recovery Path</button>
+      </div>
+      <div class="actions">
+        <button id="playPauseBtn" class="primary">Play</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="stage-card">
+        <div class="card-head">
+          <span id="scenarioTitle">Scenario: Standard Bulk Registration &amp; Outbound Call</span>
+          <span id="stepCounter">Step 0 / 0</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+        <svg id="diagram" viewBox="0 0 860 410" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="glow-ok" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="glow-err" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Edges -->
+          <g id="edges"></g>
+          <!-- Animated packets -->
+          <g id="packets"></g>
+          <!-- Nodes -->
+          <g id="nodes"></g>
+        </svg>
+
+        <div class="legend">
+          <span><i class="swatch" style="background:#64748b"></i> Idle</span>
+          <span><i class="swatch" style="background:#38bdf8"></i> Processing</span>
+          <span><i class="swatch" style="background:#34d399"></i> Success</span>
+          <span><i class="swatch" style="background:#fb7185"></i> Retry / Error</span>
+          <span style="margin-left:auto">Payloads use sanitized placeholders (no real credentials)</span>
+        </div>
+      </section>
+
+      <aside class="log-card">
+        <div class="card-head">
+          <span>Live Event Log</span>
+          <span id="logCount">0 events</span>
+        </div>
+        <div class="log-list" id="logList">
+          <div class="empty">Press <strong>Play</strong> or choose a scenario to trace packets across the real SIP-Handler pipeline.</div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><strong id="mThreads">1</strong><span>Threads</span></div>
+          <div class="metric"><strong id="mSip">0</strong><span>200 OK</span></div>
+          <div class="metric"><strong id="mErr">0</strong><span>Errors</span></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>SIP-Handler Portfolio Showcase &bull; Standalone offline simulation mirroring actual <code>SIPManagementNewMVVM</code> classes &amp; event contracts.</footer>
+  </div>
+
+  <script>
+    const NODES = [
+      { id: "input",   x: 24,  y: 50,  w: 165, h: 74, title: "AccountTextFile",    sub: "account.txt / picker" },
+      { id: "vm",      x: 235, y: 50,  w: 175, h: 74, title: "MVVM ViewModel",     sub: "SIP / Call / Transfer VM" },
+      { id: "reg",     x: 458, y: 50,  w: 185, h: 74, title: "RegistManyAccounts", sub: "Task.Run worker pool" },
+      { id: "sip",     x: 682, y: 155, w: 156, h: 90, title: "SIP Server",         sub: "OzekiSDK TCP / UDP" },
+      { id: "call",    x: 458, y: 265, w: 185, h: 74, title: "CallManyNumbers",    sub: "registEvent listener" },
+      { id: "xfer",    x: 235, y: 265, w: 175, h: 74, title: "TransferCalls",      sub: "Attend / Blind REFER" },
+      { id: "export",  x: 24,  y: 265, w: 165, h: 74, title: "Export.cs",          sub: "lock(OBJ/OBJ1) logs" }
+    ];
+
+    const EDGES = [
+      { id: "input-vm",    from: "input", to: "vm",     path: "M 189 87 L 235 87" },
+      { id: "vm-reg",      from: "vm",    to: "reg",    path: "M 410 87 L 458 87" },
+      { id: "reg-sip",     from: "reg",   to: "sip",    path: "M 643 87 Q 760 87 760 155" },
+      { id: "sip-reg",     from: "sip",   to: "reg",    path: "M 730 155 Q 700 112 643 108" },
+      { id: "reg-call",    from: "reg",   to: "call",   path: "M 550 124 L 550 265" },
+      { id: "call-sip",    from: "call",  to: "sip",    path: "M 643 302 Q 760 302 760 245" },
+      { id: "sip-call",    from: "sip",   to: "call",   path: "M 730 245 Q 700 285 643 285" },
+      { id: "call-xfer",   from: "call",  to: "xfer",   path: "M 458 302 L 410 302" },
+      { id: "xfer-sip",    from: "xfer",  to: "sip",    path: "M 322 265 Q 520 198 682 198" },
+      { id: "xfer-export", from: "xfer",  to: "export", path: "M 235 302 L 189 302" },
+      { id: "reg-export",  from: "reg",   to: "export", path: "M 480 124 Q 260 185 110 265" },
+      { id: "call-export", from: "call",  to: "export", path: "M 458 326 Q 300 385 110 339" },
+      { id: "call-reg",    from: "call",  to: "reg",    path: "M 518 265 L 518 124" }
+    ];
+
+    const SCENARIOS = {
+      standard: {
+        title: "Scenario: Standard Registration & Outbound Call",
+        threads: 2,
+        steps: [
+          { edge: "input-vm", node: "input", state: "success", target: "vm", tState: "processing", tag: "PARSE", msg: "AccountTextFile.Handel() loaded pipe-delimited accounts", payload: "sip.example.com|Line1|1001|1001|REDACTED|203.0.113.10:5060" },
+          { edge: "vm-reg", node: "vm", state: "success", target: "reg", tState: "processing", tag: "CMD", msg: "startBTN.Execute() configured RegistManyAccounts (UDP, ThreadNumber=2)", payload: "Operation=true | isTransfer=false | RegistTimer=1000ms" },
+          { edge: "reg-sip", node: "reg", state: "processing", target: "sip", tState: "processing", tag: "SIP", msg: "SoftPhone.RegisterPhoneLine() -> REGISTER sip:sip.example.com", payload: "CreateSoftPhone(5000, 10000, UserAgent)" },
+          { edge: "sip-reg", node: "sip", state: "success", target: "reg", tState: "success", tag: "200 OK", sipInc: 1, msg: "RegistrationStateChanged -> StatusCode=200 OK", payload: "registEvent(Tuple<IPhoneLine, ISoftPhone>)" },
+          { edge: "reg-export", node: "reg", state: "success", target: "export", tState: "processing", tag: "LOG", msg: "Export.ExportAccount() lock(OBJ) -> ./list_sip/account_200.txt", payload: "sip.example.com|Line1|1001|1001|REDACTED|203.0.113.10:5060" },
+          { edge: "reg-call", node: "reg", state: "success", target: "call", tState: "processing", tag: "EVENT", msg: "CallManyNumbers.RegistrationAccount() cloned Numbers list", payload: "ThreadNumber=2 | RingTimer=1000ms" },
+          { edge: "call-sip", node: "call", state: "processing", target: "sip", tState: "processing", tag: "INVITE", msg: "call.Start() -> INVITE +15550100100@sip.example.com", payload: "CallID=ozeki-call-01a9" },
+          { edge: "sip-call", node: "sip", state: "success", target: "call", tState: "success", tag: "InCall", sipInc: 1, msg: "CallStateChanged -> 200 CallState.InCall (FinishCallTimer)", payload: "HangUp() scheduled after timer expiry" },
+          { edge: "call-export", node: "call", state: "success", target: "export", tState: "success", tag: "EXPORT", msg: "Export.ExportCall() lock(OBJ1) -> ./list_call/call_+15550100100_200.txt", payload: "...|200|+15550100100|200:InCall" }
+        ]
+      },
+      burst: {
+        title: "Scenario: High Concurrency Burst & Attended Transfer",
+        threads: 4,
+        steps: [
+          { edge: "input-vm", node: "input", state: "success", target: "vm", tState: "processing", tag: "BATCH", msg: "Loaded transfer target queue into TransferCallsViewModel", payload: "Mode=Attend | RepeatMode=ByTimer | Numbers=2" },
+          { edge: "vm-reg", node: "vm", state: "success", target: "reg", tState: "processing", tag: "POOL", msg: "Burst start: 4 Task.Run workers staggered (100ms)", payload: "Operation=true | isTransfer=true | TCP" },
+          { edge: "reg-sip", node: "reg", state: "processing", target: "sip", tState: "processing", tag: "BURST", msg: "Parallel REGISTER dispatched for trunks 1001–1004", payload: "isTaken=true claimed across worker loop", multi: 3 },
+          { edge: "sip-reg", node: "sip", state: "success", target: "reg", tState: "success", tag: "200 OK", sipInc: 4, msg: "4/4 phone lines registered simultaneously", payload: "StatusCode=200 -> registEvent x4", multi: 3 },
+          { edge: "reg-call", node: "reg", state: "success", target: "call", tState: "processing", tag: "FANOUT", msg: "CallManyNumbers spawned concurrent calls (50ms stagger)", payload: "Targets: +15550100111, +15550100222", multi: 2 },
+          { edge: "call-sip", node: "call", state: "processing", target: "sip", tState: "processing", tag: "INVITE", msg: "Dual outbound legs established toward SIP proxy", payload: "Leg A: call-881 | Leg B: call-882", multi: 2 },
+          { edge: "sip-call", node: "sip", state: "success", target: "call", tState: "success", tag: "200 OK", sipInc: 2, msg: "Both legs reached CallState.InCall -> callStartEvent", payload: "AcceptedCall.Count == 2" },
+          { edge: "call-xfer", node: "call", state: "success", target: "xfer", tState: "processing", tag: "EVENT", msg: "TransferCalls.CallAccepted() triggered AttendTransfer()", payload: "AcceptedCall[0].AttendedTransfer(AcceptedCall[1])" },
+          { edge: "xfer-sip", node: "xfer", state: "processing", target: "sip", tState: "success", tag: "REFER", msg: "SIP REFER bridged Leg A <-> Leg B on proxy", payload: "202 Accepted (Transfer Completed)" },
+          { edge: "xfer-export", node: "xfer", state: "success", target: "export", tState: "success", tag: "EXPORT", msg: "Export.ExportAttend() -> ./transfer_calls/+15550100111_+15550100222_Attend.txt", payload: "sip.example.com|Line1|1001|1001|REDACTED|...+15550100111:+15550100222:Attend" }
+        ]
+      },
+      failure: {
+        title: "Scenario: SIP Error Code, Drop & RefreshAccount Recovery",
+        threads: 2,
+        steps: [
+          { edge: "input-vm", node: "input", state: "success", target: "vm", tState: "processing", tag: "INPUT", msg: "Loaded accounts with errorCode=403 & codeStop1=486", payload: "errorHandler='Stop Without Accounts Errors'" },
+          { edge: "vm-reg", node: "vm", state: "success", target: "reg", tState: "processing", tag: "START", msg: "RegistManyAccounts.Regist() launched worker pool", payload: "TransportType=UDP | ThreadNumber=2" },
+          { edge: "reg-sip", node: "reg", state: "processing", target: "sip", tState: "processing", tag: "REGISTER", msg: "Attempt REGISTER for line 1002 -> 203.0.113.10:5060", payload: "RegisterName=1002 | UserName=1002" },
+          { edge: "sip-reg", node: "sip", state: "error", target: "reg", tState: "error", kind: "error", errInc: 1, tag: "403 ERR", msg: "SIP 403 Forbidden matched configured errorCode", payload: "StartStopState=false | MessageBox alert" },
+          { edge: "reg-export", node: "reg", state: "error", target: "export", tState: "processing", kind: "error", tag: "LOG ERR", msg: "Export.ExportAccount() -> ./list_call/account_403.txt", payload: "sip.example.com|Line2|1002|1002|REDACTED|203.0.113.10:5060" },
+          { edge: "call-sip", node: "call", state: "processing", target: "sip", tState: "error", kind: "error", tag: "486 BUSY", msg: "Active call returned codeStop1 (486 Busy Here)", payload: "call.HangUp() & counter++" },
+          { edge: "call-reg", node: "call", state: "error", target: "reg", tState: "processing", kind: "error", errInc: 1, tag: "RECOVER", msg: "Exception caught -> RegistManyAccounts.RefreshAccount()", payload: "Re-registering line & writing *_refresh.txt" },
+          { edge: "reg-sip", node: "reg", state: "processing", target: "sip", tState: "processing", tag: "RETRY", msg: "Re-sent REGISTER after connection interruption", payload: "SoftPhone.RegisterPhoneLine(phoneLine)" },
+          { edge: "sip-reg", node: "sip", state: "success", target: "reg", tState: "success", tag: "200 OK", sipInc: 1, msg: "Recovery succeeded -> ./list_call/account_200_refresh.txt", payload: "StatusCode=200 OK (Line Restored)" },
+          { edge: "reg-export", node: "reg", state: "success", target: "export", tState: "success", tag: "LOG OK", msg: "Exported recovery record & resumed idle state", payload: "Thread-safe lock(OBJ) write complete" }
+        ]
+      }
+    };
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const edgesEl = document.getElementById("edges");
+    const packetsEl = document.getElementById("packets");
+    const nodesEl = document.getElementById("nodes");
+    const logList = document.getElementById("logList");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const scenarioTitle = document.getElementById("scenarioTitle");
+    const stepCounter = document.getElementById("stepCounter");
+    const progressBar = document.getElementById("progressBar");
+    const logCount = document.getElementById("logCount");
+    const mThreads = document.getElementById("mThreads");
+    const mSip = document.getElementById("mSip");
+    const mErr = document.getElementById("mErr");
+
+    let currentKey = "standard";
+    let stepIndex = 0;
+    let playing = false;
+    let timer = null;
+    let sipCount = 0;
+    let errCount = 0;
+
+    const edgeMap = {};
+    const nodeMap = {};
+
+    function el(tag, attrs = {}) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      return node;
+    }
+
+    function initDiagram() {
+      EDGES.forEach(e => {
+        const p = el("path", { id: `edge-${e.id}`, d: e.path, class: "edge" });
+        edgesEl.appendChild(p);
+        edgeMap[e.id] = p;
+      });
+      NODES.forEach(n => {
+        const g = el("g", { id: `node-${n.id}`, class: "node idle", transform: `translate(${n.x}, ${n.y})` });
+        g.appendChild(el("rect", { class: "body", width: n.w, height: n.h, rx: 12 }));
+        const st = el("text", { class: "status", x: 12, y: 18 });
+        st.textContent = "IDLE";
+        const t = el("text", { class: "title", x: 12, y: 40 });
+        t.textContent = n.title;
+        const s = el("text", { class: "sub", x: 12, y: 58 });
+        s.textContent = n.sub;
+        g.append(st, t, s);
+        nodesEl.appendChild(g);
+        nodeMap[n.id] = { g, st };
+      });
+    }
+
+    function setNodeState(id, state, label) {
+      const n = nodeMap[id];
+      if (!n) return;
+      n.g.setAttribute("class", `node ${state}`);
+      n.st.textContent = label || (state === "error" ? "RETRY / ERROR" : state.toUpperCase());
+    }
+
+    function animatePacket(edgeId, color, count = 1) {
+      const pathEl = edgeMap[edgeId];
+      if (!pathEl) return;
+      const len = pathEl.getTotalLength();
+      for (let i = 0; i < count; i++) {
+        const c = el("circle", { r: 5.5, fill: color, filter: "url(#glow)", opacity: "0" });
+        packetsEl.appendChild(c);
+        const start = performance.now() + i * 160;
+        const duration = 680;
+        function frame(now) {
+          const t = (now - start) / duration;
+          if (t < 0) return requestAnimationFrame(frame);
+          if (t >= 1) { c.remove(); return; }
+          const pt = pathEl.getPointAtLength(t * len);
+          c.setAttribute("cx", pt.x);
+          c.setAttribute("cy", pt.y);
+          c.setAttribute("opacity", t > 0.9 ? String((1 - t) * 10) : "1");
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+    }
+
+    function addLog(step) {
+      if (stepIndex === 0) logList.innerHTML = "";
+      const cls = step.kind === "error" ? "error" : step.tag.includes("OK") || step.tag === "EXPORT" ? "success" : "info";
+      const now = new Date().toTimeString().slice(0, 8);
+      const item = document.createElement("div");
+      item.className = `log-item ${cls}`;
+      item.innerHTML = `
+        <div class="log-meta"><span>[${step.tag}]</span><span>${now}</span></div>
+        <div class="log-msg">${step.msg}</div>
+        <div class="log-payload">${step.payload}</div>
+      `;
+      logList.prepend(item);
+      logCount.textContent = `${stepIndex + 1} event${stepIndex === 0 ? "" : "s"}`;
+    }
+
+    function resetSimulation() {
+      playing = false;
+      clearTimeout(timer);
+      playPauseBtn.textContent = "Play";
+      stepIndex = 0;
+      sipCount = 0;
+      errCount = 0;
+      const sc = SCENARIOS[currentKey];
+      scenarioTitle.textContent = sc.title;
+      stepCounter.textContent = `Step 0 / ${sc.steps.length}`;
+      progressBar.style.width = "0%";
+      mThreads.textContent = sc.threads;
+      mSip.textContent = "0";
+      mErr.textContent = "0";
+      logCount.textContent = "0 events";
+      logList.innerHTML = `<div class="empty">Press <strong>Play</strong> to run <em>${sc.title.replace("Scenario: ", "")}</em>.</div>`;
+      packetsEl.innerHTML = "";
+      Object.keys(edgeMap).forEach(k => edgeMap[k].setAttribute("class", "edge"));
+      Object.keys(nodeMap).forEach(k => setNodeState(k, "idle", "IDLE"));
+    }
+
+    function runStep() {
+      const sc = SCENARIOS[currentKey];
+      if (stepIndex >= sc.steps.length) {
+        playing = false;
+        playPauseBtn.textContent = "Replay";
+        return;
+      }
+      const s = sc.steps[stepIndex];
+      Object.keys(edgeMap).forEach(k => edgeMap[k].setAttribute("class", "edge"));
+      const edgeCls = s.kind === "error" ? "error" : (s.tState === "success" ? "ok" : "active");
+      if (edgeMap[s.edge]) {
+        edgeMap[s.edge].setAttribute("class", `edge ${edgeCls}`);
+        const pktColor = s.kind === "error" ? "#fb7185" : (s.tState === "success" ? "#34d399" : "#38bdf8");
+        animatePacket(s.edge, pktColor, s.multi || 1);
+      }
+      setNodeState(s.node, s.state);
+      if (s.target) setNodeState(s.target, s.tState);
+      if (s.sipInc) { sipCount += s.sipInc; mSip.textContent = sipCount; }
+      if (s.errInc) { errCount += s.errInc; mErr.textContent = errCount; }
+      addLog(s);
+      stepIndex++;
+      stepCounter.textContent = `Step ${stepIndex} / ${sc.steps.length}`;
+      progressBar.style.width = `${Math.round((stepIndex / sc.steps.length) * 100)}%`;
+
+      if (playing) {
+        timer = setTimeout(runStep, 1250);
+      }
+    }
+
+    playPauseBtn.addEventListener("click", () => {
+      const sc = SCENARIOS[currentKey];
+      if (stepIndex >= sc.steps.length) {
+        resetSimulation();
+      }
+      playing = !playing;
+      playPauseBtn.textContent = playing ? "Pause" : "Resume";
+      if (playing) runStep();
+      else clearTimeout(timer);
+    });
+
+    resetBtn.addEventListener("click", resetSimulation);
+
+    document.querySelectorAll("#scenarioBtns button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#scenarioBtns button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentKey = btn.dataset.scenario;
+        resetSimulation();
+      });
+    });
+
+    initDiagram();
+    resetSimulation();
+  </script>
+</body>
+</html>
