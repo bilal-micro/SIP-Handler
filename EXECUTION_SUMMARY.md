@@ -235,3 +235,64 @@
    - Run `./scripts/purge-sensitive-history.sh --execute` (optionally with `--replace-text /path/outside/repo/scrub.txt` to scrub pre-redaction audit doc strings from commits `a481cd5` and `6cc807a`).
    - Inspect `git log --stat -n 5` and `git count-objects -vH`, re-add `origin`, and run `git push --force-with-lease origin main`.
 3. **Confirm licensed `OzekiSDK.dll` & compile on Windows (Owner Verification):** `lib/OzekiSDK.dll` is already copied locally and gitignored; confirm it is your authorized licensed copy (replace if using a separate licensed build) and run a Windows/Visual Studio build check (no MSBuild / .NET Framework 4.8 toolchain on this Linux host).
+
+---
+
+# Execution Summary — History Purge & Force-Push Verified Live (Logic Session)
+
+## What was done
+- Verified clean working tree at `d494593` on `main` tracking `origin/main` (`ahead: 0, behind: 0`) after owner executed `pipx install git-filter-repo`, `./scripts/purge-sensitive-history.sh --execute`, `rm "bjects -vH"`, `git fetch origin`, and `git push --force-with-lease --set-upstream origin main`.
+- Confirmed purge results: pack size reduced from `74.52 MiB` to `138.77 KiB` (`192` objects, `0` garbage), `0` purged paths remain in git history, backup bundle saved at `/home/belal/SIP-Handler-backup-20261226_230210.bundle` (`75M`), and `lib/OzekiSDK.dll` preserved locally (`88M`, gitignored).
+- Added `git fetch origin` before `git push --force-with-lease --set-upstream origin main` in `scripts/purge-sensitive-history.sh` so future runs do not hit `(stale info)` after `git filter-repo` removes `origin`.
+- Updated `docs/PRE_PUBLISH_AUDIT.md` and `Plans/Logic/2026-12-26_22_55_TODO_PLAN.md` to record completed purge and force-push status.
+
+## Changes made
+### Modified
+- `scripts/purge-sensitive-history.sh`
+- `docs/PRE_PUBLISH_AUDIT.md`
+- `Plans/Logic/2026-12-26_22_55_TODO_PLAN.md`
+- `EXECUTION_SUMMARY.md`
+
+### UI / XAML & Backend C# Files Touched
+- **Zero.**
+
+## Remaining Reminders
+1. **Optional historical doc-string scrub:** Rewritten commits `e30f6ce` and `7a84c38` still hold pre-redaction audit strings because `--replace-text` was not passed; scrub them before making the repo public if needed.
+2. **Local backup bundle cleanup:** Once you verify GitHub looks right, delete `/home/belal/SIP-Handler-backup-20261226_230210.bundle` (still contains the old artifacts/credentials) — and confirm GitHub/PR caches don't retain old SHAs (`069bce8`, `42a3bfd`).
+3. **Commit these 4 doc/script updates** when ready.
+4. **Windows build check & SDK license confirmation:** Confirm `lib/OzekiSDK.dll` is your licensed copy and verify build on Windows / Visual Studio.
+
+
+---
+
+# Execution Summary — Historical Scrub Rules Prep & Extracted 7-Item Plan (Logic Session)
+
+## What was done
+- Extracted a new unified Logic plan at `Plans/Logic/2026-12-26_23_12_TODO_PLAN.md` covering all 7 requested checklist items with verified statuses and exact owner-gated boundaries.
+- Verified items already complete in `HEAD`/`main`:
+  - `userAgentsViewModel.cs` (`INotifyPropertyChanged` + `NumberModel`) and `userAgentPage.xaml:9` (`DataContext="{StaticResource userAgentPage}"`) are wired (commit `ae5ba93`), with `"User-Agent"` intentionally commented out in `mainWindowViewModel.cs:42`.
+  - Redaction in `HEAD` & working tree verified clean (`0` case-insensitive hits across all tracked files for all 6 sensitive tokens).
+  - Artifact/credential history purge verified complete and pushed (`d494593` live on `origin/main`, `138.77 KiB` pack size, `0` purged paths remain).
+  - `lib/OzekiSDK.dll` verified present locally (`88M`, gitignored via `.gitignore:34`).
+- Inventoried all 6 historical pre-redaction tokens across `194c196`, `e30f6ce`, and `7a84c38` without printing raw secret values, and created external scrub rules file `/home/belal/sip-handler-scrub.txt` (`chmod 0600`, strictly outside the repo; `5` `literal:` + `1` word-boundary `regex:` rules; verified `0` false-positive matches in `HEAD`/working tree).
+- Held `/home/belal/SIP-Handler-backup-20261226_230210.bundle` (`75M`) intact pending owner completion of `--replace-text` scrub and remote verification.
+
+## Changes made
+### Created
+- `Plans/Logic/2026-12-26_23_12_TODO_PLAN.md`
+- `/home/belal/sip-handler-scrub.txt` *(external to repo, mode `0600`)*
+
+### Modified
+- `EXECUTION_SUMMARY.md`
+
+### UI / XAML & Backend C# Files Touched
+- **Zero.**
+
+## Remaining Owner-Gated Actions
+1. **Commit pending doc/script updates**, then run:
+   `./scripts/purge-sensitive-history.sh --execute --replace-text /home/belal/sip-handler-scrub.txt`
+   and re-add `origin` + `git fetch origin` + `git push --force-with-lease --set-upstream origin main`.
+2. **Delete backup bundles & scrub file** after verifying GitHub:
+   `/home/belal/SIP-Handler-backup-20261226_230210.bundle`, any new bundle created above, and `/home/belal/sip-handler-scrub.txt`.
+3. **Confirm external SIP password rotation** across all affected VoIP provider portals.
+4. **Confirm `lib/OzekiSDK.dll` license entitlement** and run a Windows/Visual Studio compile check.

@@ -150,6 +150,7 @@ echo ""
 echo "Next manual steps (NOT run automatically):"
 if [[ -n "$ORIGIN_URL" ]]; then
   echo "  git remote add origin \"$ORIGIN_URL\""
+  echo "  git fetch origin"
 fi
 echo "  git log --stat -n 5"
-echo "  git push --force-with-lease origin main"
+echo "  git push --force-with-lease --set-upstream origin main"

@@ -74,11 +74,11 @@ Compiled debug output directories contain real pipe-delimited SIP account creden
 
 - [ ] **Rotate all SIP passwords** associated with the previously exposed SIP provider accounts (`[REDACTED_PROVIDER_DOMAIN_1]` and `[REDACTED_PROVIDER_DOMAIN_2]`).
 - [x] **Add a standard Visual Studio / .NET `.gitignore`** covering `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.pfx`, `*.user`, `*.rar`, and runtime `.txt` output folders (`Home_Page/`, `list_call/`, `list_sip/`, `transfer_calls/`). *(Added in commit `6cc807a`.)*
-- [ ] **Purge sensitive & binary files from git history** using `scripts/purge-sensitive-history.sh --execute` (creates an external `git bundle` backup first, verifies `lib/OzekiSDK.dll` is preserved, and runs `git filter-repo --invert-paths` across `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.csproj.user`, and `SIPManagementNewMVVM_TemporaryKey.pfx`). Optionally pass `--replace-text <file>` to scrub historical audit commits as well.
-- [ ] **Check `git log -p`** (and `git grep`) after rewriting history to verify no proxy IPs (`[REDACTED_PROXY_IP]`), provider domains, certificate thumbprints, or passwords remain anywhere in git history.
-- [x] **Remove personal/client name** from `SIPManagementNewMVVM.csproj:78` (`HintPath`) before publishing. *(Replaced with `$(OzekiSdkPath)` in commit `6cc807a`.)*
-- [ ] **Force-push** the cleaned history (`git push --force-with-lease origin main`) only after confirming backups, and consider regenerating the ClickOnce manifest key if needed.
-- [x] *(Hardening)* Replace `TextBox` password fields with `PasswordBox` and redact `RegisterPassword` in `Export.cs` before sharing screenshots or demo videos. *(Completed in commit `6cc807a`.)*
+- [x] **Purge sensitive & binary files from git history** using `scripts/purge-sensitive-history.sh --execute` (creates an external `git bundle` backup first, verifies `lib/OzekiSDK.dll` is preserved, and runs `git filter-repo --invert-paths` across `bin/`, `obj/`, `publish/`, `.vs/`, `packages/`, `*.csproj.user`, `account.txt`, `user_agent.txt`, and `SIPManagementNewMVVM_TemporaryKey.pfx`). *(Completed 2026-12-26: pack size reduced `74.52 MiB` → `138.77 KiB`, `0` purged paths remain in history. Backup saved outside repo.)*
+- [ ] **Scrub pre-redaction audit strings from historical commits (`e30f6ce`, `7a84c38`)** if desired via `scripts/purge-sensitive-history.sh --execute --replace-text <file>` and verify with `git log -p` / `git grep` before making the repo public.
+- [x] **Remove personal/client name** from `SIPManagementNewMVVM.csproj:78` (`HintPath`) before publishing. *(Replaced with `$(OzekiSdkPath)` in rewritten commit `7a84c38`.)*
+- [x] **Force-push** the cleaned history (`git fetch origin && git push --force-with-lease --set-upstream origin main`) after confirming backups. *(Completed 2026-12-26: `069bce8...d494593 main -> main (forced update)`.)*
+- [x] *(Hardening)* Replace `TextBox` password fields with `PasswordBox` and redact `RegisterPassword` in `Export.cs` before sharing screenshots or demo videos. *(Completed in rewritten commit `7a84c38`.)*
 
 ## Environment Variables Check
 - **Scanned:** All `*.cs`, `*.xaml`, `*.config`, `*.settings` files (excluding `bin/`, `obj/`, `packages/`).
