@@ -93,7 +93,7 @@
                     <DataGridTextColumn Binding="{Binding SIPAccount.DisplayName}" Header="Display"/>
                     <DataGridTextColumn Binding="{Binding SIPAccount.UserName}" Header="Username"/>
                     <DataGridTextColumn Binding="{Binding SIPAccount.RegisterName}" Header="Register"/>
-                    <DataGridTextColumn Binding="{Binding SIPAccount.RegisterPassword}" Header="Password"/>
+                    <DataGridTextColumn Binding="{Binding MaskedPassword}" Header="Password"/>
                     <DataGridTextColumn Binding="{Binding SIPAccount.DomainServerHost}" Header="Domain"/>
                     <DataGridTextColumn Binding="{Binding SIPAccount.OutboundProxy}" Header="Proxy"/>
                     <DataGridTextColumn Binding="{Binding _reason,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Header="state"/>

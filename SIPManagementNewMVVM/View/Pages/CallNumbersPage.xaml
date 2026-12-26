@@ -167,7 +167,7 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Domain" Binding="{Binding SIPAccount.DomainServerHost}"/>
                     <DataGridTextColumn Header="Register" Binding="{Binding SIPAccount.RegisterName}"/>
-                    <DataGridTextColumn Header="Passowrd" Binding="{Binding SIPAccount.RegisterPassword}"/>
+                    <DataGridTextColumn Header="Password" Binding="{Binding MaskedPassword}"/>
                     <DataGridTextColumn Header="State" Binding="{Binding _state,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
                 </DataGrid.Columns>
             </DataGrid>

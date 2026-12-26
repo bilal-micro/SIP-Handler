@@ -201,9 +201,10 @@ namespace SIPManagementNewMVVM.Model.OzekiModels
                     Stopwatch stopwatch = new Stopwatch();
                     SIPAccount accountModel = account.SIPAccount;
                     phoneLine.RegistrationStateChanged += delegate (object sender, RegistrationStateChangedArgs e) {
-                        string AccountLine = $"{accountModel.DomainServerHost}|{accountModel.DisplayName}|{accountModel.RegisterName}|{accountModel.UserName}|{accountModel.RegisterPassword}|{accountModel.OutboundProxy}|{e.StatusCode}\n";
+                        string AccountLine = $"{Export.FormatAccountLine(accountModel)}|{e.StatusCode}\n";
                         account._state = e.StatusCode;
                         account._reason = e.ReasonPhrase;
+                        Directory.CreateDirectory("./list_call");
                         File.AppendAllText($"./list_call/account_{e.StatusCode}_refresh.txt", AccountLine);
                         RegistrationEvent(phoneLine, e); // after refreshing account will invoke event again but will start call from the last number and will create threads second turn
                     };

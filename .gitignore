@@ -1,0 +1,55 @@
+# Visual Studio & .NET build artifacts
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.pdb
+*.cache
+*.CopyComplete
+*.FileListAbsolute.txt
+*.lref
+*.baml
+*.g.cs
+*.g.i.cs
+
+# Visual Studio user & IDE state
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet packages & archives
+packages/
+*.nupkg
+*.snupkg
+*.rar
+*.zip
+*.7z
+
+# Proprietary / external SDK binaries
+lib/*.dll
+!lib/README.md
+
+# Signing keys & certificates
+*.pfx
+*.snk
+*.p12
+*.key
+
+# Runtime SIP credentials, logs & export folders
+account.txt
+user_agent.txt
+home_page.txt
+Home_Page/
+list_call/
+list_sip/
+transfer_calls/
+SIP/
+
+# OS files
+Thumbs.db
+.DS_Store

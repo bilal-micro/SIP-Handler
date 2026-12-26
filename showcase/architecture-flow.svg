@@ -1,0 +1,411 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="920" height="500" role="img" aria-label="SIP-Handler animated VoIP architecture flow simulator">
+  <title>SIP-Handler — Live Architecture Flow Simulator (Pure SVG)</title>
+  <desc>Zero-download pure SVG animation showing the real SIPManagementNewMVVM pipeline: AccountTextFile, MVVM ViewModel, RegistManyAccounts, Ozeki SIP Server, CallManyNumbers, TransferCalls, and lock-guarded Export.cs logs.</desc>
+
+  <defs>
+    <radialGradient id="bgGlowA" cx="18%" cy="14%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bgGlowB" cx="84%" cy="22%" r="46%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="headerBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Reusable flow paths -->
+    <path id="p-input-vm" d="M 200 156 L 248 156"/>
+    <path id="p-vm-reg" d="M 426 156 L 474 156"/>
+    <path id="p-reg-sip" d="M 664 156 Q 782 156 782 212"/>
+    <path id="p-sip-reg" d="M 754 212 Q 726 176 664 174"/>
+    <path id="p-reg-call" d="M 569 194 L 569 304"/>
+    <path id="p-call-sip" d="M 664 342 Q 782 342 782 296"/>
+    <path id="p-sip-call" d="M 754 296 Q 726 326 664 326"/>
+    <path id="p-call-xfer" d="M 474 342 L 426 342"/>
+    <path id="p-xfer-sip" d="M 337 304 Q 520 252 698 252"/>
+    <path id="p-xfer-exp" d="M 248 342 L 200 342"/>
+    <path id="p-reg-exp" d="M 498 194 Q 300 242 126 304"/>
+    <path id="p-call-exp" d="M 474 366 Q 312 418 126 380"/>
+    <path id="p-call-reg" d="M 538 304 L 538 194"/>
+
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+      .node-box {
+        fill: #0f172a;
+        stroke: #334155;
+        stroke-width: 1.6;
+        transition: stroke 0.3s;
+      }
+      .edge-base {
+        fill: none;
+        stroke: #475569;
+        stroke-opacity: 0.45;
+        stroke-width: 2;
+        stroke-dasharray: 5 5;
+      }
+      .edge-flow {
+        fill: none;
+        stroke-width: 2.2;
+        stroke-dasharray: 12 220;
+        stroke-linecap: round;
+        animation: dashMove 12s linear infinite;
+      }
+
+      @keyframes dashMove {
+        from { stroke-dashoffset: 232; }
+        to { stroke-dashoffset: 0; }
+      }
+
+      /* 12s synchronized cycle highlighting each node as packets pass through */
+      @keyframes pulseInput {
+        0%, 2% { stroke: #38bdf8; stroke-width: 2.5; }
+        10%, 96% { stroke: #34d399; stroke-width: 1.8; }
+        100% { stroke: #38bdf8; stroke-width: 2.5; }
+      }
+      @keyframes pulseVm {
+        0%, 6% { stroke: #334155; stroke-width: 1.6; }
+        10%, 20% { stroke: #38bdf8; stroke-width: 2.5; }
+        24%, 94% { stroke: #34d399; stroke-width: 1.8; }
+        100% { stroke: #334155; stroke-width: 1.6; }
+      }
+      @keyframes pulseReg {
+        0%, 16% { stroke: #334155; stroke-width: 1.6; }
+        20%, 36% { stroke: #38bdf8; stroke-width: 2.5; }
+        40%, 72% { stroke: #34d399; stroke-width: 2.2; }
+        76%, 84% { stroke: #fb7185; stroke-width: 2.4; }
+        88%, 96% { stroke: #34d399; stroke-width: 2; }
+        100% { stroke: #334155; stroke-width: 1.6; }
+      }
+      @keyframes pulseSip {
+        0%, 24% { stroke: #334155; stroke-width: 1.6; }
+        28%, 35% { stroke: #38bdf8; stroke-width: 2.5; }
+        36%, 43% { stroke: #34d399; stroke-width: 2.4; }
+        50%, 60% { stroke: #38bdf8; stroke-width: 2.5; }
+        61%, 74% { stroke: #34d399; stroke-width: 2.4; }
+        76%, 83% { stroke: #fb7185; stroke-width: 2.5; }
+        85%, 94% { stroke: #34d399; stroke-width: 2.2; }
+        100% { stroke: #334155; stroke-width: 1.6; }
+      }
+      @keyframes pulseCall {
+        0%, 40% { stroke: #334155; stroke-width: 1.6; }
+        44%, 58% { stroke: #38bdf8; stroke-width: 2.5; }
+        60%, 72% { stroke: #34d399; stroke-width: 2.2; }
+        74%, 80% { stroke: #fb7185; stroke-width: 2.4; }
+        82%, 100% { stroke: #334155; stroke-width: 1.6; }
+      }
+      @keyframes pulseXfer {
+        0%, 58% { stroke: #334155; stroke-width: 1.6; }
+        62%, 72% { stroke: #a78bfa; stroke-width: 2.6; }
+        74%, 92% { stroke: #34d399; stroke-width: 2; }
+        100% { stroke: #334155; stroke-width: 1.6; }
+      }
+      @keyframes pulseExport {
+        0%, 36% { stroke: #334155; stroke-width: 1.6; }
+        40%, 46% { stroke: #34d399; stroke-width: 2.2; }
+        68%, 74% { stroke: #34d399; stroke-width: 2.4; }
+        84%, 94% { stroke: #38bdf8; stroke-width: 2.2; }
+        100% { stroke: #334155; stroke-width: 1.6; }
+      }
+
+      .n-input  { animation: pulseInput 12s ease-in-out infinite; }
+      .n-vm     { animation: pulseVm 12s ease-in-out infinite; }
+      .n-reg    { animation: pulseReg 12s ease-in-out infinite; }
+      .n-sip    { animation: pulseSip 12s ease-in-out infinite; }
+      .n-call   { animation: pulseCall 12s ease-in-out infinite; }
+      .n-xfer   { animation: pulseXfer 12s ease-in-out infinite; }
+      .n-export { animation: pulseExport 12s ease-in-out infinite; }
+
+      /* Live dot blink */
+      @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      .live-dot { animation: blink 1.6s ease-in-out infinite; }
+
+      /* Cycle progress bar */
+      @keyframes progressRun { from { width: 0px; } to { width: 880px; } }
+      .progress-fill { animation: progressRun 12s linear infinite; }
+
+      /* Ticker text rotation (6 steps x 2s = 12s) */
+      @keyframes t1 { 0%, 14% { opacity: 1; } 16%, 100% { opacity: 0; } }
+      @keyframes t2 { 0%, 15% { opacity: 0; } 17%, 31% { opacity: 1; } 33%, 100% { opacity: 0; } }
+      @keyframes t3 { 0%, 32% { opacity: 0; } 34%, 48% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes t4 { 0%, 49% { opacity: 0; } 51%, 65% { opacity: 1; } 67%, 100% { opacity: 0; } }
+      @keyframes t5 { 0%, 66% { opacity: 0; } 68%, 82% { opacity: 1; } 84%, 100% { opacity: 0; } }
+      @keyframes t6 { 0%, 83% { opacity: 0; } 85%, 98% { opacity: 1; } 100% { opacity: 0; } }
+      .tick1 { animation: t1 12s linear infinite; }
+      .tick2 { animation: t2 12s linear infinite; }
+      .tick3 { animation: t3 12s linear infinite; }
+      .tick4 { animation: t4 12s linear infinite; }
+      .tick5 { animation: t5 12s linear infinite; }
+      .tick6 { animation: t6 12s linear infinite; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="920" height="500" rx="16" fill="#070b14"/>
+  <rect width="920" height="500" rx="16" fill="url(#grid)"/>
+  <rect width="920" height="500" rx="16" fill="url(#bgGlowA)"/>
+  <rect width="920" height="500" rx="16" fill="url(#bgGlowB)"/>
+  <rect x="1" y="1" width="918" height="498" rx="15" fill="none" stroke="#334155" stroke-opacity="0.7" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <rect x="20" y="18" width="880" height="62" rx="12" fill="url(#headerBar)" stroke="#334155" stroke-opacity="0.65"/>
+  <circle cx="44" cy="49" r="6" fill="#38bdf8" filter="url(#glow)" class="live-dot"/>
+  <text x="60" y="45" fill="#f8fafc" font-size="16" font-weight="700" class="sans">SIP-Handler — Live Architecture Flow</text>
+  <text x="60" y="64" fill="#94a3b8" font-size="11.5" class="sans">C# WPF (.NET 4.8) MVVM  •  Ozeki VoIP SIP SDK  •  Pure SVG Zero-Download Simulation</text>
+
+  <!-- Top-right badges -->
+  <rect x="612" y="36" width="86" height="24" rx="12" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <text x="655" y="52" text-anchor="middle" fill="#bae6fd" font-size="10.5" font-weight="600" class="sans">UDP / TCP</text>
+  <rect x="706" y="36" width="88" height="24" rx="12" fill="#8b5cf6" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.45"/>
+  <text x="750" y="52" text-anchor="middle" fill="#ddd6fe" font-size="10.5" font-weight="600" class="sans">Task.Run</text>
+  <rect x="802" y="36" width="84" height="24" rx="12" fill="#10b981" fill-opacity="0.16" stroke="#34d399" stroke-opacity="0.45"/>
+  <text x="844" y="52" text-anchor="middle" fill="#a7f3d0" font-size="10.5" font-weight="600" class="sans">LIVE LOOP</text>
+
+  <!-- Progress rail -->
+  <rect x="20" y="88" width="880" height="3" rx="1.5" fill="#1e293b"/>
+  <rect x="20" y="88" width="0" height="3" rx="1.5" fill="url(#progressGrad)" class="progress-fill"/>
+
+  <!-- Base Edges -->
+  <use href="#p-input-vm" class="edge-base"/>
+  <use href="#p-vm-reg" class="edge-base"/>
+  <use href="#p-reg-sip" class="edge-base"/>
+  <use href="#p-sip-reg" class="edge-base"/>
+  <use href="#p-reg-call" class="edge-base"/>
+  <use href="#p-call-sip" class="edge-base"/>
+  <use href="#p-sip-call" class="edge-base"/>
+  <use href="#p-call-xfer" class="edge-base"/>
+  <use href="#p-xfer-sip" class="edge-base"/>
+  <use href="#p-xfer-exp" class="edge-base"/>
+  <use href="#p-reg-exp" class="edge-base"/>
+  <use href="#p-call-exp" class="edge-base"/>
+  <path d="M 538 304 L 538 194" fill="none" stroke="#fb7185" stroke-opacity="0.35" stroke-width="1.8" stroke-dasharray="4 4"/>
+
+  <!-- Edge Labels -->
+  <text x="224" y="146" text-anchor="middle" fill="#64748b" font-size="9" class="mono">split '|'</text>
+  <text x="450" y="146" text-anchor="middle" fill="#64748b" font-size="9" class="mono">Regist()</text>
+  <text x="742" y="140" text-anchor="middle" fill="#7dd3fc" font-size="9" class="mono">REGISTER</text>
+  <text x="698" y="192" text-anchor="middle" fill="#6ee7b7" font-size="9" class="mono">200 OK</text>
+  <text x="615" y="250" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">registEvent</text>
+  <text x="498" y="250" text-anchor="middle" fill="#fda4af" font-size="8.5" class="mono">Refresh</text>
+  <text x="744" y="362" text-anchor="middle" fill="#7dd3fc" font-size="9" class="mono">INVITE</text>
+  <text x="450" y="332" text-anchor="middle" fill="#c4b5fd" font-size="8.5" class="mono">InCall</text>
+  <text x="515" y="274" text-anchor="middle" fill="#c4b5fd" font-size="8.5" class="mono">REFER (Attend/Blind)</text>
+  <text x="224" y="332" text-anchor="middle" fill="#6ee7b7" font-size="8.5" class="mono">lock()</text>
+
+  <!-- Animated Glowing Packets (SMIL animateMotion — works natively on GitHub & browsers, zero JS!) -->
+  <!-- 1. Input -> VM -->
+  <circle r="5" fill="#38bdf8" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.08;1" calcMode="linear">
+      <mpath href="#p-input-vm"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.075;0.085;1"/>
+  </circle>
+
+  <!-- 2. VM -> RegistManyAccounts -->
+  <circle r="5" fill="#38bdf8" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.10;0.19;1" calcMode="linear">
+      <mpath href="#p-vm-reg"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.10;0.185;0.195;1"/>
+  </circle>
+
+  <!-- 3. RegistManyAccounts -> SIP Server (burst x2) -->
+  <circle r="5" fill="#38bdf8" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.20;0.31;1" calcMode="linear">
+      <mpath href="#p-reg-sip"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.20;0.30;0.315;1"/>
+  </circle>
+  <circle r="4" fill="#7dd3fc" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.22;0.33;1" calcMode="linear">
+      <mpath href="#p-reg-sip"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.22;0.32;0.335;1"/>
+  </circle>
+
+  <!-- 4. SIP Server -> RegistManyAccounts (200 OK) -->
+  <circle r="5" fill="#34d399" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.33;0.41;1" calcMode="linear">
+      <mpath href="#p-sip-reg"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.33;0.405;0.415;1"/>
+  </circle>
+
+  <!-- 5. RegistManyAccounts -> Export (account_200.txt) -->
+  <circle r="4.5" fill="#34d399" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.38;0.47;1" calcMode="linear">
+      <mpath href="#p-reg-exp"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.38;0.465;0.475;1"/>
+  </circle>
+
+  <!-- 6. RegistManyAccounts -> CallManyNumbers (registEvent) -->
+  <circle r="5" fill="#34d399" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.40;0.48;1" calcMode="linear">
+      <mpath href="#p-reg-call"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.40;0.475;0.485;1"/>
+  </circle>
+
+  <!-- 7. CallManyNumbers -> SIP Server (INVITE) -->
+  <circle r="5" fill="#38bdf8" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.49;0.57;1" calcMode="linear">
+      <mpath href="#p-call-sip"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.49;0.565;0.575;1"/>
+  </circle>
+
+  <!-- 8. SIP Server -> CallManyNumbers (InCall) -->
+  <circle r="5" fill="#34d399" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.57;0.63;1" calcMode="linear">
+      <mpath href="#p-sip-call"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.57;0.625;0.635;1"/>
+  </circle>
+
+  <!-- 9. CallManyNumbers -> TransferCalls (callStartEvent) -->
+  <circle r="5" fill="#a78bfa" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.62;0.67;1" calcMode="linear">
+      <mpath href="#p-call-xfer"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.62;0.665;0.675;1"/>
+  </circle>
+
+  <!-- 10. TransferCalls -> SIP Server (REFER) -->
+  <circle r="5" fill="#a78bfa" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.66;0.74;1" calcMode="linear">
+      <mpath href="#p-xfer-sip"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.66;0.735;0.745;1"/>
+  </circle>
+
+  <!-- 11. TransferCalls -> Export.cs -->
+  <circle r="5" fill="#34d399" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.68;0.74;1" calcMode="linear">
+      <mpath href="#p-xfer-exp"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.68;0.735;0.745;1"/>
+  </circle>
+
+  <!-- 12. Recovery Pulse: CallManyNumbers -> RegistManyAccounts (RefreshAccount) -->
+  <circle r="5" fill="#fb7185" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.76;0.84;1" calcMode="linear">
+      <mpath href="#p-call-reg"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.76;0.835;0.845;1"/>
+  </circle>
+
+  <!-- 13. CallManyNumbers -> Export.cs (call log) -->
+  <circle r="4.5" fill="#38bdf8" filter="url(#glow)" opacity="0">
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.84;0.94;1" calcMode="linear">
+      <mpath href="#p-call-exp"/>
+    </animateMotion>
+    <animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.84;0.935;0.945;1"/>
+  </circle>
+
+  <!-- Nodes -->
+  <!-- AccountTextFile -->
+  <g transform="translate(24, 118)">
+    <rect width="176" height="76" rx="12" class="node-box n-input"/>
+    <text x="14" y="21" fill="#38bdf8" font-size="9.5" font-weight="700" class="sans">INPUT PARSER</text>
+    <text x="14" y="42" fill="#f1f5f9" font-size="13" font-weight="700" class="sans">AccountTextFile</text>
+    <text x="14" y="60" fill="#94a3b8" font-size="10" class="mono">account.txt / picker</text>
+  </g>
+
+  <!-- MVVM ViewModel -->
+  <g transform="translate(248, 118)">
+    <rect width="178" height="76" rx="12" class="node-box n-vm"/>
+    <text x="14" y="21" fill="#34d399" font-size="9.5" font-weight="700" class="sans">WPF / MVVM</text>
+    <text x="14" y="42" fill="#f1f5f9" font-size="13" font-weight="700" class="sans">ViewModel Layer</text>
+    <text x="14" y="60" fill="#94a3b8" font-size="10" class="mono">SIP / Call / Transfer</text>
+  </g>
+
+  <!-- RegistManyAccounts -->
+  <g transform="translate(474, 118)">
+    <rect width="190" height="76" rx="12" class="node-box n-reg"/>
+    <text x="14" y="21" fill="#38bdf8" font-size="9.5" font-weight="700" class="sans">WORKER POOL</text>
+    <text x="14" y="42" fill="#f1f5f9" font-size="13" font-weight="700" class="sans">RegistManyAccounts</text>
+    <text x="14" y="60" fill="#94a3b8" font-size="10" class="mono">Task.Run • TCP / UDP</text>
+  </g>
+
+  <!-- SIP Server -->
+  <g transform="translate(698, 212)">
+    <rect width="196" height="84" rx="12" class="node-box n-sip"/>
+    <text x="14" y="21" fill="#a78bfa" font-size="9.5" font-weight="700" class="sans">EXTERNAL VOIP</text>
+    <text x="14" y="44" fill="#f1f5f9" font-size="13.5" font-weight="700" class="sans">SIP Server / Proxy</text>
+    <text x="14" y="63" fill="#94a3b8" font-size="10" class="mono">OzekiSDK.dll (SIP/RTP)</text>
+  </g>
+
+  <!-- CallManyNumbers -->
+  <g transform="translate(474, 304)">
+    <rect width="190" height="76" rx="12" class="node-box n-call"/>
+    <text x="14" y="21" fill="#38bdf8" font-size="9.5" font-weight="700" class="sans">DIALER ENGINE</text>
+    <text x="14" y="42" fill="#f1f5f9" font-size="13" font-weight="700" class="sans">CallManyNumbers</text>
+    <text x="14" y="60" fill="#94a3b8" font-size="10" class="mono">registEvent listener</text>
+  </g>
+
+  <!-- TransferCalls -->
+  <g transform="translate(248, 304)">
+    <rect width="178" height="76" rx="12" class="node-box n-xfer"/>
+    <text x="14" y="21" fill="#a78bfa" font-size="9.5" font-weight="700" class="sans">TRANSFER ENGINE</text>
+    <text x="14" y="42" fill="#f1f5f9" font-size="13" font-weight="700" class="sans">TransferCalls</text>
+    <text x="14" y="60" fill="#94a3b8" font-size="10" class="mono">Attend / Blind REFER</text>
+  </g>
+
+  <!-- Export.cs -->
+  <g transform="translate(24, 304)">
+    <rect width="176" height="76" rx="12" class="node-box n-export"/>
+    <text x="14" y="21" fill="#34d399" font-size="9.5" font-weight="700" class="sans">PERSISTENCE</text>
+    <text x="14" y="42" fill="#f1f5f9" font-size="13" font-weight="700" class="sans">Export.cs</text>
+    <text x="14" y="60" fill="#94a3b8" font-size="10" class="mono">lock(OBJ/OBJ1) .txt</text>
+  </g>
+
+  <!-- Live Event Ticker -->
+  <rect x="20" y="422" width="880" height="44" rx="10" fill="#020617" stroke="#334155" stroke-opacity="0.8"/>
+  <rect x="34" y="434" width="76" height="20" rx="6" fill="#0ea5e9" fill-opacity="0.2" stroke="#38bdf8" stroke-opacity="0.4"/>
+  <text x="72" y="448" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="700" class="mono">EVENT LOG</text>
+
+  <text x="126" y="448" fill="#e2e8f0" font-size="11.5" class="mono tick1">[PARSE] sip.example.com|Line1|1001|1001|REDACTED|203.0.113.10:5060</text>
+  <text x="126" y="448" fill="#7dd3fc" font-size="11.5" class="mono tick2">[REGISTER] Task.Run pool -&gt; SoftPhone.RegisterPhoneLine(TCP/UDP)</text>
+  <text x="126" y="448" fill="#6ee7b7" font-size="11.5" class="mono tick3">[200 OK] registEvent -&gt; ./list_sip/account_200.txt + CallManyNumbers.Call()</text>
+  <text x="126" y="448" fill="#7dd3fc" font-size="11.5" class="mono tick4">[INVITE] call.Start() -&gt; +15550100100 -&gt; 200 CallState.InCall</text>
+  <text x="126" y="448" fill="#c4b5fd" font-size="11.5" class="mono tick5">[TRANSFER] AcceptedCall[0].AttendedTransfer(AcceptedCall[1]) -&gt; ExportAttend()</text>
+  <text x="126" y="448" fill="#fda4af" font-size="11.5" class="mono tick6">[RECOVERY] Exception / codeStop1 -&gt; RegistManyAccounts.RefreshAccount()</text>
+
+  <!-- Bottom Legend -->
+  <circle cx="32" cy="482" r="4" fill="#38bdf8"/>
+  <text x="42" y="486" fill="#94a3b8" font-size="10.5" class="sans">Request / Signaling</text>
+  <circle cx="164" cy="482" r="4" fill="#34d399"/>
+  <text x="174" y="486" fill="#94a3b8" font-size="10.5" class="sans">200 OK / Export</text>
+  <circle cx="282" cy="482" r="4" fill="#a78bfa"/>
+  <text x="292" y="486" fill="#94a3b8" font-size="10.5" class="sans">Transfer (REFER)</text>
+  <circle cx="404" cy="482" r="4" fill="#fb7185"/>
+  <text x="414" y="486" fill="#94a3b8" font-size="10.5" class="sans">RefreshAccount Recovery</text>
+  <text x="898" y="486" text-anchor="end" fill="#64748b" font-size="10" class="sans">Sanitized example payloads • Zero JS required</text>
+</svg>

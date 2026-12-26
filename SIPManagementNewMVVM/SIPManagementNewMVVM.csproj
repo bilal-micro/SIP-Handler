@@ -33,6 +33,7 @@
     <UseApplicationTrust>false</UseApplicationTrust>
     <PublishWizardCompleted>true</PublishWizardCompleted>
     <BootstrapperEnabled>true</BootstrapperEnabled>
+    <OzekiSdkPath Condition=" '$(OzekiSdkPath)' == '' ">..\lib\OzekiSDK.dll</OzekiSdkPath>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -56,16 +57,10 @@
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup>
-    <ManifestCertificateThumbprint>[REDACTED_THUMBPRINT]</ManifestCertificateThumbprint>
+    <GenerateManifests>false</GenerateManifests>
   </PropertyGroup>
   <PropertyGroup>
-    <ManifestKeyFile>SIPManagementNewMVVM_TemporaryKey.pfx</ManifestKeyFile>
-  </PropertyGroup>
-  <PropertyGroup>
-    <GenerateManifests>true</GenerateManifests>
-  </PropertyGroup>
-  <PropertyGroup>
-    <SignManifests>true</SignManifests>
+    <SignManifests>false</SignManifests>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="MaterialDesignColors, Version=2.0.9.0, Culture=neutral, PublicKeyToken=df2a72020bd7962a, processorArchitecture=MSIL">
@@ -75,7 +70,7 @@
       <HintPath>..\packages\MaterialDesignThemes.4.6.1\lib\net462\MaterialDesignThemes.Wpf.dll</HintPath>
     </Reference>
     <Reference Include="OzekiSDK">
-      <HintPath>..\..\<redacted-sibling-folder>\bin\Debug\net48\OzekiSDK.dll</HintPath>
+      <HintPath>$(OzekiSdkPath)</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -144,6 +139,7 @@
     <Compile Include="ViewModel\Pages\userAgentsViewModel.cs" />
     <Compile Include="ViewModel\Windows\Command\MainWindow\NavigationBTNS.cs" />
     <Compile Include="ViewModel\Windows\mainWindowViewModel.cs" />
+    <Compile Include="View\Helpers\PasswordBoxAssistant.cs" />
     <Compile Include="View\Pages\CallNumbersPage.xaml.cs">
       <DependentUpon>CallNumbersPage.xaml</DependentUpon>
     </Compile>
@@ -215,7 +211,6 @@
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <None Include="SIPManagementNewMVVM_TemporaryKey.pfx" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

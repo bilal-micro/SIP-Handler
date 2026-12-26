@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using Ozeki.VoIP;
+using SIPManagementNewMVVM.Model.DataHandel;
 using SIPManagementNewMVVM.Model.DataModel;
 using System.Diagnostics;
 using System.Windows;
@@ -38,9 +39,10 @@ namespace SIPManagementNewMVVM.Model.OzekiModels
                 PhoneLine = SoftPhone.CreatePhoneLine(configuration);
                 SIPAccount accountModel = AccountModel.SIPAccount;
                 PhoneLine.RegistrationStateChanged += delegate (object sender, RegistrationStateChangedArgs e) {
-                    // export accounts to txt file
-                    string AccountLine = $"{accountModel.DomainServerHost}|{accountModel.DisplayName}|{accountModel.RegisterName}|{accountModel.UserName}|{accountModel.RegisterPassword}|{accountModel.OutboundProxy}|{e.StatusCode}\n";
+                    // export accounts to txt file (password redacted)
+                    string AccountLine = $"{Export.FormatAccountLine(accountModel)}|{e.StatusCode}\n";
                     AccountModel._state = e.StatusCode;
+                    Directory.CreateDirectory("./Home_Page");
                     File.AppendAllText($"./Home_Page/account_{e.StatusCode}.txt", AccountLine);
                 };
                 if (PhoneLine.SIPAccount.RegistrationRequired)

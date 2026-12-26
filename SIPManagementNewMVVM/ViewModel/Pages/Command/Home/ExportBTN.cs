@@ -2,6 +2,7 @@
 using System.IO;
 using System.Windows.Input;
 using SIPManagementNewMVVM.ViewModel.Pages;
+using SIPManagementNewMVVM.Model.DataHandel;
 using SIPManagementNewMVVM.Model.DataModel;
 using Ozeki.VoIP;
 namespace SIPManagementNewMVVM.ViewModel.Pages.Command.Home
@@ -27,7 +28,7 @@ namespace SIPManagementNewMVVM.ViewModel.Pages.Command.Home
             SIPAccount accountModel = numberModel.AccountModel.SIPAccount;
             for(int i = 0; i < numberModel.CallReasons.Count; i++)
             {
-                string AccountLine = $"{accountModel.DomainServerHost}|{accountModel.DisplayName}|{accountModel.RegisterName}|{accountModel.UserName}|{accountModel.RegisterPassword}|{accountModel.OutboundProxy}|{numberModel.AccountModel.state}|{numberModel.PhoneNumber}|{numberModel.CallStates[i]}:{numberModel.CallReasons[i]}\n";
+                string AccountLine = $"{Export.FormatAccountLine(accountModel)}|{numberModel.AccountModel.state}|{numberModel.PhoneNumber}|{numberModel.CallStates[i]}:{numberModel.CallReasons[i]}\n";
                 File.AppendAllText($"./home_page.txt",AccountLine);
             }
         }

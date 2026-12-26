@@ -17,6 +17,7 @@ namespace SIPManagementNewMVVM.Model.DataModel
         public string UserAgent { get; set; }
         public string TransportType { get; set; }
         public SIPAccount SIPAccount { get; set; } = new SIPAccount();
+        public string MaskedPassword => string.IsNullOrEmpty(SIPAccount?.RegisterPassword) ? string.Empty : "••••••••";
         public bool RegisterRequier { get; set; } = true;
         public AccountModel(int registTime, int refreshTime, string userAgent, bool registerRequire, string transportType, SIPAccount sIPAccount)
         {

@@ -211,12 +211,15 @@ msbuild SIPManagementNewMVVM.sln /p:Configuration=Release /p:Platform="Any CPU"
 
 ## Demo Showcase
 
-Explore the real SIP-Handler registration, dialing, transfer, and recovery pipeline interactively—no Windows machine or SIP server required:
+Live zero-download architecture simulation (renders directly on GitHub—no download or JavaScript required):
 
-- **Instant Browser Demo:** Open [`showcase/demo.html`](showcase/demo.html) directly in any browser (zero dependencies, dark-mode animated SVG simulator with 3 scenarios + live event log).
-- **Portfolio React Component:** Drop [`showcase/FlowSimulator.tsx`](showcase/FlowSimulator.tsx) into a React + TypeScript + Tailwind site (`belal-hassan.com`).
-- **Architecture Diagrams:** Browse the 4 editable Excalidraw v2 diagrams in [`docs/flows/`](docs/flows/README.md).
-- **Preview GIF:** *Record a 15-second capture of `showcase/demo.html` running the "High Concurrency Burst" scenario and save it to `showcase/preview.gif`.*
+![SIP-Handler Live Architecture Flow Simulator](showcase/architecture-flow.svg)
+
+Want interactive scenario buttons, Play/Pause, Reset, and a scrollable event log?
+
+- **Interactive Browser Demo:** Open [`showcase/demo.html`](showcase/demo.html) in any browser (zero dependencies, 3 interactive scenarios).
+- **Portfolio React Component:** Embed [`showcase/FlowSimulator.tsx`](showcase/FlowSimulator.tsx) inside a React + TypeScript + Tailwind site (`belal-hassan.com`).
+- **Editable Architecture Diagrams:** Browse the 4 Excalidraw v2 diagrams in [`docs/flows/`](docs/flows/README.md).
 
 ---
 

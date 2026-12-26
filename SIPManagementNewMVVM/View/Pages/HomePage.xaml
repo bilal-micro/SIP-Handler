@@ -4,6 +4,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:SIPManagementNewMVVM.View.Pages"
+      xmlns:helpers="clr-namespace:SIPManagementNewMVVM.View.Helpers"
       mc:Ignorable="d" 
       DataContext="{StaticResource homePage}"
       d:DesignHeight="450" d:DesignWidth="850"
@@ -151,7 +152,12 @@
                 <TextBox Text="{Binding Path=_NunberModel.AccountModel.SIPAccount.DisplayName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" BorderBrush="White" BorderThickness="1" Style="{StaticResource MaterialDesignTextBox}"  x:Name="display" Grid.Column="1" Grid.Row="0" Foreground="White" FontSize="14"/>
                 <TextBox Text="{Binding Path=_NunberModel.AccountModel.SIPAccount.UserName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" BorderBrush="White" BorderThickness="1"   Style="{StaticResource MaterialDesignTextBox}" x:Name="userName" Grid.Column="1" Grid.Row="1" Foreground="White" FontSize="14"/>
                 <TextBox Text="{Binding Path=_NunberModel.AccountModel.SIPAccount.RegisterName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" BorderBrush="White" BorderThickness="1"  Style="{StaticResource MaterialDesignTextBox}" x:Name="registerName" Grid.Column="1" Grid.Row="2" Foreground="White" FontSize="14"/>
-                <TextBox Text="{Binding Path=_NunberModel.AccountModel.SIPAccount.RegisterPassword,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" BorderBrush="White" BorderThickness="1"  Style="{StaticResource MaterialDesignTextBox}" x:Name="Password" Grid.Column="1" Grid.Row="3" Foreground="White" FontSize="14"/>
+                <PasswordBox helpers:PasswordBoxAssistant.BindPassword="True"
+                             helpers:PasswordBoxAssistant.BoundPassword="{Binding Path=_NunberModel.AccountModel.SIPAccount.RegisterPassword,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                             BorderBrush="White" BorderThickness="1"
+                             Style="{StaticResource MaterialDesignPasswordBox}"
+                             x:Name="Password" Grid.Column="1" Grid.Row="3"
+                             Foreground="White" FontSize="14"/>
                 <TextBox Text="{Binding Path=_NunberModel.AccountModel.SIPAccount.DomainServerHost,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" BorderBrush="White" BorderThickness="1"  Style="{StaticResource MaterialDesignTextBox}" x:Name="domain" Grid.Column="1" Grid.Row="4" Foreground="White" FontSize="14"/>
                 <TextBox Text="{Binding Path=_NunberModel.AccountModel.SIPAccount.OutboundProxy,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" BorderBrush="White" BorderThickness="1"  Style="{StaticResource MaterialDesignTextBox}" x:Name="proxy" Grid.Column="1" Grid.Row="5" Foreground="White" FontSize="14"/>
                 <TextBox Text="{Binding Path=_NunberModel.AccountModel.UserAgent,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" BorderBrush="White" BorderThickness="1"  Style="{StaticResource MaterialDesignTextBox}" x:Name="user_agent" Grid.Column="1" Grid.Row="6" Foreground="White" FontSize="14"/>

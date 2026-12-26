@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using SIPManagementNewMVVM.Model.DataHandel;
 using SIPManagementNewMVVM.Model.DataModel;
 using SIPManagementNewMVVM.ViewModel.Pages;
 using Ozeki.Media;
@@ -53,8 +54,9 @@ namespace SIPManagementNewMVVM.Model.OzekiModels
                     Data.CallID = PhoneCall.CallID;
                     PhoneCall.CallStateChanged += delegate (object sender, CallStateChangedArgs e)
                     {
-                        // export accounts & call to txt file
-                        string AccountLine = $"{accountModel.DomainServerHost}|{accountModel.DisplayName}|{accountModel.RegisterName}|{accountModel.UserName}|{accountModel.RegisterPassword}|{accountModel.OutboundProxy}|{CallObj.AccountModel.state}|{CallObj.PhoneNumber}|{e.StatusCode}:{e.Reason}\n";
+                        // export accounts & call to txt file (password redacted)
+                        string AccountLine = $"{Export.FormatAccountLine(accountModel)}|{CallObj.AccountModel.state}|{CallObj.PhoneNumber}|{e.StatusCode}:{e.Reason}\n";
+                        Directory.CreateDirectory("./Home_Page");
                         File.AppendAllText($"./Home_Page/call_{CallObj.PhoneNumber}.txt", AccountLine);
                         CallObj._CallState = e.StatusCode;
                         CallObj.CallStates.Add(e.StatusCode);
