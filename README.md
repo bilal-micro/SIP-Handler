@@ -8,7 +8,7 @@
 ![MaterialDesign](https://img.shields.io/badge/Theme-MaterialDesignInXAML%204.6.1-2563EB?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows-334155?style=flat-square&logo=windows&logoColor=white)
 
-> **Security Note Before Cloning Publicly:** See [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md) for the read-only pre-publish hygiene report covering tracked build artifacts, signing keys, and credential files present in the original repository history.
+> **Security & Repository Hygiene:** Sensitive build artifacts, ClickOnce signing keys, and historical credential files have been purged from git history, runtime logs redact passwords as `[REDACTED]`, and WPF password fields use masked `PasswordBox` / `MaskedPassword` bindings. See [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md) for the full audit and remediation record.
 
 ---
 
@@ -138,6 +138,7 @@ sequenceDiagram
 - **Configurable SIP Response Handling & Repeat Policies:** Supports runtime stop rules by SIP status code (`errorCode` with `"Stop Without Accounts Errors"` during registration; `codeStop1` to abort a single call and `codeStopAll` to halt the remaining queue during transfer runs) alongside `ByTimer` and `ForEver` repetition modes.
 - **Thread-Safe Categorized Status Persistence (`Export.cs`):** Uses dedicated lock monitors (`OBJ` and `OBJ1`) around `StreamWriter` calls to partition registration, call, attended-transfer, and blind-transfer records by HTTP/SIP status code into `./list_sip/`, `./list_call/`, and `./transfer_calls/`.
 - **Live Reactive Desktop UI (`INotifyPropertyChanged`):** `AccountModel` and `NumberModel` propagate live SIP status codes (`_state`, `_CallState`) and reason phrases (`_reason`) directly to MaterialDesign dark-mode `DataGrid` views via two-way WPF bindings, while `CallOneNumber` provides direct speaker audio monitoring via `MediaConnector` and `PhoneCallAudioReceiver`.
+- **Credential Redaction & Masked Password UI:** `Export.FormatAccountLine()` centralizes pipe-delimited serialization with `Export.RedactedSecret` (`"[REDACTED]"`) across both `Export.cs` and direct Ozeki/command log writes, ensuring zero plaintext SIP passwords hit disk. In WPF, `PasswordBoxAssistant` enables two-way MVVM binding on `MaterialDesignPasswordBox` controls while `AccountModel.MaskedPassword` masks read-only `DataGrid` password columns.
 
 ---
 
@@ -145,14 +146,18 @@ sequenceDiagram
 
 ```text
 SIP-Handler/
+├── .gitignore                            # Excludes bin/, obj/, publish/, packages/, *.pfx, lib/*.dll & runtime logs
 ├── SIPManagementNewMVVM.sln              # Visual Studio solution targeting .NET Framework 4.8
-├── account.txt                           # Default startup SIP account input (pipe-delimited, empty in root)
-├── user_agent.txt                        # Default SIP User-Agent override (empty in root)
+├── lib/
+│   └── README.md                         # Setup guide for local gitignored OzekiSDK.dll
+├── scripts/
+│   └── purge-sensitive-history.sh        # Dry-run-by-default git filter-repo history purge helper
 ├── SIPManagementNewMVVM/
-│   ├── App.xaml / App.xaml.cs            # MaterialDesign Dark theme & static ViewModel resources
+│   ├── App.xaml / App.xaml.cs            # MaterialDesign Dark theme & 6 static ViewModel resources
 │   ├── App.config                        # .NET Framework v4.8 runtime configuration
 │   ├── packages.config                   # NuGet deps (MaterialDesignColors 2.0.9, Themes 4.6.1)
 │   ├── View/
+│   │   ├── Helpers/PasswordBoxAssistant.cs # Two-way attached-property binding helper for PasswordBox
 │   │   ├── Windows/MainWindow.xaml       # Top navigation bar + Frame host window
 │   │   └── Pages/                        # HomePage, SIPPage, CallNumbersPage, TransferCallPage, userAgentPage
 │   ├── ViewModel/
@@ -162,18 +167,18 @@ SIP-Handler/
 │   │       ├── SIPViewModel.cs           # Bulk SIP registration settings & account collection
 │   │       ├── CallNumbersViewModel.cs   # Bulk dialing settings, error codes & target numbers
 │   │       ├── TransferCallsViewModel.cs # Transfer mode (Attend/Blind/None) & repeat controls
-│   │       ├── userAgentsViewModel.cs    # Placeholder ViewModel (tab commented out in MainWindow)
+│   │       ├── userAgentsViewModel.cs    # INotifyPropertyChanged + NumberModel wired (tab disabled pending commands)
 │   │       └── Command/                  # Granular ICommand classes grouped by page
 │   └── Model/
 │       ├── ComponentModel/               # MainWindowItemList, RadioBtTranfser UI helper models
-│       ├── DataModel/                    # AccountModel, NumberModel (INotifyPropertyChanged)
-│       ├── DataHandel/                   # AccountTextFile parser & thread-locked Export writer
+│       ├── DataModel/                    # AccountModel (+ MaskedPassword), NumberModel (INotifyPropertyChanged)
+│       ├── DataHandel/                   # AccountTextFile parser & thread-locked redacted Export writer
 │       └── OzekiModels/                  # REGISTER/CALLS interfaces + Ozeki SDK wrappers
 ├── docs/
 │   ├── PROJECT_CONTEXT.md                # Master architectural & module context index
 │   ├── context/                          # Deep dives (MVVM, SIP/Call engine, Data & I/O)
 │   ├── flows/                            # 4 editable Excalidraw v2 (.excalidraw) architecture diagrams
-│   └── PRE_PUBLISH_AUDIT.md              # Read-only security & hygiene checklist
+│   └── PRE_PUBLISH_AUDIT.md              # Security audit & completed git hygiene remediation record
 └── showcase/
     ├── demo.html                         # Standalone dark-mode interactive flow simulator
     ├── FlowSimulator.tsx                 # React + TypeScript + Tailwind portfolio simulator
@@ -188,7 +193,7 @@ SIP-Handler/
 
 ### Prerequisites
 - **Windows 10/11** with **Visual Studio 2022** (or Build Tools) and **.NET Framework 4.8 Developer Pack**
-- **Ozeki VoIP SIP SDK (`OzekiSDK.dll`)** — update the `HintPath` in `SIPManagementNewMVVM.csproj` to point to your local licensed `OzekiSDK.dll` copy (the committed project file references a relative path outside the repo).
+- **Ozeki VoIP SIP SDK (`OzekiSDK.dll`)** — place your licensed copy at `lib/OzekiSDK.dll` (gitignored; see [`lib/README.md`](lib/README.md)), or override `$(OzekiSdkPath)` at build time via `/p:OzekiSdkPath="C:\path\to\OzekiSDK.dll"`.
 
 ### Runtime Input Files (next to `SIPManagementNewMVVM.exe`)
 1. **`user_agent.txt`** — optional single-line custom SIP User-Agent string.
@@ -232,4 +237,4 @@ Want interactive scenario buttons, Play/Pause, Reset, and a scrollable event log
 | [`docs/context/02_sip_and_call_engine.md`](docs/context/02_sip_and_call_engine.md) | Ozeki VoIP wrappers, threading, recovery & known quirks |
 | [`docs/context/03_data_models_and_io.md`](docs/context/03_data_models_and_io.md) | Data models, pipe-delimited parsing & locked log export |
 | [`docs/flows/README.md`](docs/flows/README.md) | Excalidraw v2 architecture & lifecycle flow suite |
-| [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md) | Read-only security audit & git hygiene remediation guide |
+| [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md) | Security audit & completed git hygiene remediation record |

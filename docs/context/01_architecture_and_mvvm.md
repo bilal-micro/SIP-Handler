@@ -1,7 +1,7 @@
 # 01 — Architecture & MVVM Layer
 
 ## Application Entry & Window Shell
-- **`App.xaml`** merges four MaterialDesign resource dictionaries (`MaterialDesignTheme.Dark.xaml`, `MaterialDesignTheme.Defaults.xaml`, `MaterialDesignColor.Blue.xaml`, `MaterialDesignColor.LightBlue.xaml`), defines shared control styles (`ButtonTabls`, `EnterDataTextBox`, `TextBlockStyle`), and instantiates five application-scoped ViewModel singletons via `StaticResource`:
+- **`App.xaml`** merges four MaterialDesign resource dictionaries (`MaterialDesignTheme.Dark.xaml`, `MaterialDesignTheme.Defaults.xaml`, `MaterialDesignColor.Blue.xaml`, `MaterialDesignColor.LightBlue.xaml`), defines shared control styles (`ButtonTabls`, `EnterDataTextBox`, `TextBlockStyle`), and instantiates six application-scoped ViewModel singletons via `StaticResource`:
   - `mainWindow` (`mainWindowViewModel`)
   - `homePage` (`HomeViewModel`)
   - `callNumbersPage` (`CallNumbersViewModel`)
@@ -28,9 +28,19 @@ Because each page XAML typically binds to its `App.xaml` `StaticResource` ViewMo
 | **SIP** | `SIPViewModel` | `insertTextBTN`, `startRegistBTN`, `pauseRegistBTN`, `StartFromZeroBTN`, `unRegistAllBTN`*, `UnRegistOneBTN`* | `RegistManyAccounts` (`Operation = false`) |
 | **Call Numbers** | `CallNumbersViewModel` | `insertAccountTextBTN`, `insertNumberTextBTN`, `startBTN`, `pauseBTN`, `startFromZeroBTN` | `CallManyNumbers` (`Operation = true`, `isTransfer = false`) |
 | **Transfer Calls** | `TransferCallsViewModel` | `insertNumberTextBTN`, `startBTN`, `stopBTN`, `hangUpBTN`, `openSP`, `unRegistBTN` (body commented out) | `TransferCalls` (`isTransfer = true`, `Mode`: `Attend`/`Blind`/`None`) |
-| **User-Agent** | `userAgentsViewModel` (`INotifyPropertyChanged`, `NumberModel`) | Command stubs compiled in `.csproj` (`insertUseragentTextBTN`, `resumeBTN`, `stopBTN`, `testAllBTN`) | Disabled in navigation until commands are implemented |
+| **User-Agent** | `userAgentsViewModel` (`INotifyPropertyChanged`, `NumberModel`) | Command stubs compiled in `.csproj` (`insertUseragentTextBTN`, `resumeBTN`, `stopBTN`, `testAllBTN`) | `DataContext="{StaticResource userAgentPage}"` wired at `userAgentPage.xaml:9`; disabled in `mainWindowViewModel.cs:42` until commands are implemented |
 
 *\*`UnRegistAllBTN` and `UnRegistOneBTN` properties exist on `SIPViewModel`, though the constructor only instantiates `StartRegistBTN`, `PauseRegistBTN`, `StartFromZeroBTN`, and `InsertTextBTN`.*
+
+## Masked Password Binding (`View/Helpers/PasswordBoxAssistant.cs`)
+WPF's `PasswordBox.Password` is not a dependency property, so `PasswordBoxAssistant` bridges it safely into MVVM:
+- Exposes attached properties `BindPassword` (`bool`), `BoundPassword` (`string`, `BindsTwoWayByDefault` with `UpdateSourceTrigger.PropertyChanged`), and private re-entrancy guard `UpdatingPassword` (`bool`).
+- Attaches/detaches `Loaded`, `Unloaded`, and `PasswordChanged` handlers cleanly and normalizes `null` values to `string.Empty`.
+- Registered in `SIPManagementNewMVVM.csproj:142` and used with `Style="{StaticResource MaterialDesignPasswordBox}"` on:
+  - `HomePage.xaml:155-156` (`_NunberModel.AccountModel.SIPAccount.RegisterPassword`)
+  - `TransferCallPage.xaml:262-263` (`_AccountModel.SIPAccount.RegisterPassword`)
+  - `userAgentPage.xaml:167-168` (`NumberModel.AccountModel.SIPAccount.RegisterPassword`)
+- Read-only `DataGridTextColumn` password columns bind to `{Binding MaskedPassword}` (`AccountModel.cs:20`) in `SIPPage.xaml:96` and `CallNumbersPage.xaml:170` (typo `Header="Passowrd"` fixed to `Header="Password"`).
 
 ## Startup File Initialization
 - `HomeViewModel` and `TransferCallsViewModel` both ensure `./user_agent.txt` and `./account.txt` exist on construction, read `UserAgent`, and split `./account.txt` by `'|'` into `SIPAccount` fields (`[0]` DomainServerHost, `[1]` DisplayName, `[2]` RegisterName, `[3]` UserName, `[4]` RegisterPassword, `[5]` OutboundProxy).

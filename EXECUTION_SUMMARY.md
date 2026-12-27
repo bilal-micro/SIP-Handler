@@ -343,3 +343,39 @@
 ## Needs Review
 - Decide whether to keep `"User-Agent"` disabled (recommended until its 4 command classes and remaining XAML bindings at `userAgentPage.xaml:28-140` are designed and implemented) or start a feature plan to implement them.
 - Windows / Visual Studio compile verification remains unrun on this Linux host.
+
+
+---
+
+# Execution Summary — Documentary Sync (`d83d6be..26663e3`)
+
+## What was done
+- Synced project documentation, context pack, security audit, and Excalidraw data flow diagram with all changes introduced between `d83d6be` and `26663e3` (commits `2e7bad0`, `1e4b38f`, `45e1a6a`, `adcbe33`, `26663e3`).
+- Updated `README.md` with completed hygiene/redaction notes, `PasswordBoxAssistant` / `AccountModel.MaskedPassword` / `Export.FormatAccountLine` highlight, updated repo tree (`.gitignore`, `lib/README.md`, `scripts/purge-sensitive-history.sh`, `PasswordBoxAssistant.cs`, `userAgentsViewModel.cs` wiring, removed root `account.txt`/`user_agent.txt`), and `$(OzekiSdkPath)` Quick Start instructions.
+- Updated `docs/PROJECT_CONTEXT.md` (HEAD `26663e3`, `$(OzekiSdkPath)`, `PasswordBoxAssistant`, `userAgentPage` wiring, hygiene tooling) and all 3 deep-dive docs under `docs/context/` (`01_architecture_and_mvvm.md` including 6 `StaticResource` ViewModels and `PasswordBoxAssistant` details; `02_sip_and_call_engine.md` with redacted logging and verified line citations; `03_data_models_and_io.md` with `MaskedPassword`, `Export.RedactedSecret`/`FormatAccountLine`, `Directory.CreateDirectory`, and removed `File.CreateText` caveat).
+- Synced `docs/PRE_PUBLISH_AUDIT.md` status headers and tables with resolved remediation state at HEAD `26663e3`.
+- Updated `docs/flows/04_data_import_export_flow.excalidraw` (6 text elements updated for `MaskedPassword`, `PasswordBoxAssistant`, and redacted `FormatAccountLine`) and `docs/flows/README.md`.
+- Validated all 4 `docs/flows/*.excalidraw` files (Excalidraw v2 JSON schema, unique IDs, zero dangling bindings, `originalText == text`) and confirmed every modified/created Markdown file is under 600 lines (largest: `README.md`, 240 lines).
+- Recorded and completed plan at `Plans/Documentary/2026-12-26_23_26_TODO_PLAN.md`.
+
+## Changes made
+### Created
+- `Plans/Documentary/2026-12-26_23_26_TODO_PLAN.md`
+
+### Modified
+- `README.md`
+- `docs/PROJECT_CONTEXT.md`
+- `docs/context/01_architecture_and_mvvm.md`
+- `docs/context/02_sip_and_call_engine.md`
+- `docs/context/03_data_models_and_io.md`
+- `docs/PRE_PUBLISH_AUDIT.md`
+- `docs/flows/04_data_import_export_flow.excalidraw`
+- `docs/flows/README.md`
+- `EXECUTION_SUMMARY.md`
+
+### Production Code Touched
+- **Zero.**
+
+## Needs Review
+- Spot-check `docs/flows/04_data_import_export_flow.excalidraw` in `excalidraw.com` or VS Code Excalidraw to verify the updated text wraps comfortably inside existing boxes.
+- Local `searcher` vector index for `SIP-Handler` remains uninitialized; index manually if semantic symbol search is desired later.

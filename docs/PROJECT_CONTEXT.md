@@ -1,6 +1,6 @@
 # Project Context Pack — SIP-Handler
 
-> Verified against branch `main` at commit `42a3bfd0747b2f4aff5b6080576391c006ae1b65`. Zero production code modified.
+> Verified against branch `main` at commit `26663e3cd2252e7555343ce705026333d3d9b890`. Zero production code modified during documentary sync.
 
 ## 1. Executive Overview
 **SIP-Handler** (solution/assembly `SIPManagementNewMVVM`) is a Windows desktop VoIP automation and SIP testing application built with **C#**, **WPF**, **MVVM**, **MaterialDesignInXAML**, and the **Ozeki VoIP SIP SDK**. It enables telecom engineers and QA operators to:
@@ -15,7 +15,7 @@
 | Runtime | `.NET Framework v4.8` (`WinExe`) | `SIPManagementNewMVVM/SIPManagementNewMVVM.csproj`, `App.config` |
 | UI Framework | WPF (XAML Pages inside `MainWindow` `Frame`) | `View/Windows/MainWindow.xaml`, `View/Pages/*.xaml` |
 | UI Theme | `MaterialDesignThemes` `4.6.1`, `MaterialDesignColors` `2.0.9` (Dark, Blue/LightBlue) | `packages.config`, `App.xaml` |
-| VoIP & Media Engine | `OzekiSDK.dll` (`Ozeki.VoIP`, `Ozeki.Media`, `Ozeki.Network`) | `SIPManagementNewMVVM.csproj` (external `HintPath`) |
+| VoIP & Media Engine | `OzekiSDK.dll` (`Ozeki.VoIP`, `Ozeki.Media`, `Ozeki.Network`) | `SIPManagementNewMVVM.csproj` (`$(OzekiSdkPath)` → `..\lib\OzekiSDK.dll`; see `lib/README.md`) |
 | Architecture Pattern | MVVM with `INotifyPropertyChanged` + custom `ICommand` classes | `ViewModel/`, `Model/` |
 | Persistence / Config | Flat pipe-delimited (`\|`) `.txt` files on local disk (no DB, no `.env`) | `Model/DataHandel/`, `HomeViewModel.cs`, `TransferCallsViewModel.cs` |
 
@@ -26,7 +26,9 @@
   - `SIPPage.xaml` ↔ `SIPViewModel.cs` (`RegistManyAccounts`, `Operation = false`)
   - `CallNumbersPage.xaml` ↔ `CallNumbersViewModel.cs` (`CallManyNumbers`, `Operation = true`, `isTransfer = false`)
   - `TransferCallPage.xaml` ↔ `TransferCallsViewModel.cs` (`TransferCalls` → `CallManyNumbers`, `isTransfer = true`)
-  - `userAgentPage.xaml` ↔ `userAgentsViewModel.cs` (empty stub; nav item commented out in `mainWindowViewModel.cs`)
+  - `userAgentPage.xaml` ↔ `userAgentsViewModel.cs` (`DataContext`, `INotifyPropertyChanged`, and `NumberModel` wired; nav item commented out in `mainWindowViewModel.cs:42` pending 4 command stubs)
+- **UI Helpers (`View/Helpers/`)**:
+  - `PasswordBoxAssistant.cs` — attached properties (`BindPassword`, `BoundPassword`, `UpdatingPassword`) for two-way masked `PasswordBox` binding across `HomePage`, `TransferCallPage`, and `userAgentPage`.
 - **VoIP Engine (`Model/OzekiModels/`)**:
   - Interfaces: `REGISTER.cs`, `CALLS.cs` (defined but not formally implemented by concrete classes)
   - Single-line: `RegistOneAccount.cs`, `CallOneNumber.cs`
@@ -48,9 +50,10 @@
 - [`02_sip_and_call_engine.md`](context/02_sip_and_call_engine.md) — Ozeki SDK wrappers, event-chaining contracts, concurrency behavior, error recovery, and verified implementation caveats.
 - [`03_data_models_and_io.md`](context/03_data_models_and_io.md) — `AccountModel` / `NumberModel` schemas, pipe-delimited parsing rules, output directory layout, and `Export` locking.
 - [`flows/README.md`](flows/README.md) — 4 Excalidraw v2 architecture & lifecycle flow diagrams.
-- [`PRE_PUBLISH_AUDIT.md`](PRE_PUBLISH_AUDIT.md) — Read-only security & hygiene audit (tracked credentials, `.pfx` key, external `HintPath`, git history).
+- [`PRE_PUBLISH_AUDIT.md`](PRE_PUBLISH_AUDIT.md) — Security & hygiene audit and completed remediation record (`.gitignore`, redacted logging, masked UI, `$(OzekiSdkPath)`, and purged git history).
 
 ## 6. Configuration, Build & Safe Extension Points
 - **Environment variables:** None. All config is read from `./account.txt` and `./user_agent.txt` relative to working directory.
 - **Automated tests:** None present in the solution.
-- **Safe extension points (future work):** Implementing `REGISTER`/`CALLS` interfaces consistently, replacing flat-file credentials with encrypted storage, unifying `AccountTextFile` field order, and migrating `Task.Run` shared lists to `ConcurrentBag`/`ConcurrentQueue`.
+- **Repo Hygiene & Security Tooling**: `.gitignore` (excludes build artifacts, `lib/*.dll`, `*.pfx`, and runtime `.txt` logs), `lib/README.md`, `scripts/purge-sensitive-history.sh` (dry-run-by-default `git filter-repo` helper).
+- **Safe extension points (future work):** Implementing `REGISTER`/`CALLS` interfaces consistently, completing the 4 `userAgents` command stubs before re-enabling the tab, unifying `AccountTextFile` field order, and migrating `Task.Run` shared lists to `ConcurrentBag`/`ConcurrentQueue`.

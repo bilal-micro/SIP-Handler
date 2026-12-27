@@ -8,12 +8,12 @@
 ## Single-Account / Single-Call Path (`Home`)
 ### `RegistOneAccount.cs`
 - Constructor creates `SoftPhoneFactory.CreateSoftPhone(20000, 205000, AccountModel.UserAgent)` and a `Stopwatch`.
-- `Regist()` maps `TransportType` (`"TCP"` / `"UDP"`), calls `SoftPhone.CreatePhoneLine(configuration)`, attaches `RegistrationStateChanged` to update `AccountModel._state` and append a pipe-delimited record to `./Home_Page/account_{e.StatusCode}.txt`, sets `AccountModel._state = 200` if `RegistrationRequired`, calls `SoftPhone.RegisterPhoneLine(PhoneLine)`, and optionally busy-waits `AccountModel.RegistTime` ms.
+- `Regist()` maps `TransportType` (`"TCP"` / `"UDP"`), calls `SoftPhone.CreatePhoneLine(configuration)`, attaches `RegistrationStateChanged` to update `AccountModel._state`, ensure `./Home_Page` exists (`Directory.CreateDirectory` at line 45), and append a redacted pipe-delimited record via `Export.FormatAccountLine(accountModel)` (line 43) to `./Home_Page/account_{e.StatusCode}.txt`, sets `AccountModel._state = 200` if `RegistrationRequired`, calls `SoftPhone.RegisterPhoneLine(PhoneLine)`, and optionally busy-waits `AccountModel.RegistTime` ms.
 - `UnRegist()` calls `SoftPhone.UnregisterPhoneLine(PhoneLine)`. Errors surface via `MessageBox.Show`.
 
 ### `CallOneNumber.cs`
 - Composes `RegistOneAccount`, `Speaker.GetDefaultDevice()`, `PhoneCallAudioReceiver`, and `MediaConnector`.
-- `Call(ref List<NumberModel> numberModels)` runs on `Task.Factory.StartNew`, creates `PhoneCall`, records `Data.CallID`, hooks `CallStateChanged` to log to `./Home_Page/call_{PhoneNumber}.txt`, appends states/reasons, busy-waits `Data.FinishCallTimer` when `200 / InCall`, and calls `HangUp()`. Outer timer busy-waits `Data.CallTimer` before hanging up. On exception, calls `SIPModel.Regist()` to refresh registration.
+- `Call(ref List<NumberModel> numberModels)` runs on `Task.Factory.StartNew`, creates `PhoneCall`, records `Data.CallID`, hooks `CallStateChanged` to ensure `./Home_Page` exists and log via `Export.FormatAccountLine(accountModel)` (lines 58–59) to `./Home_Page/call_{PhoneNumber}.txt`, appends states/reasons, busy-waits `Data.FinishCallTimer` when `200 / InCall`, and calls `HangUp()`. Outer timer busy-waits `Data.CallTimer` before hanging up. On exception, calls `SIPModel.Regist()` to refresh registration.
 - `OpenSpeaker()` connects `mediaReceiver` → `speaker`, attaches to `PhoneCall`, and starts audio playback.
 
 ## Event-Chained Multi-Threaded Pipeline
@@ -31,7 +31,7 @@ CallManyNumbers.callStartEvent  ──(200 OK, InCall, Operation=true)──► 
   - `Operation == true`, `isTransfer == true` → `"transfer_calls"`.
   - If `StatusCode == Int32.Parse(errorCode)` and `Operation && errorHandler == "Stop Without Accounts Errors"` → sets `StartStopState = false` and alerts via `MessageBox.Show`.
   - If `StatusCode == 200 && Operation` → invokes `registEvent(new Tuple<IPhoneLine, ISoftPhone>(PhoneLine, SoftPhone), e)`.
-- `UnRegistOne` unregisters, closes `softPhone`, and removes both from the lists. `UnRegistAll` iterates and unregisters all `PhoneLines`. `RefreshAccount` re-registers a dropped line and logs to `./list_call/account_{e.StatusCode}_refresh.txt`.
+- `UnRegistOne` unregisters, closes `softPhone`, and removes both from the lists. `UnRegistAll` iterates and unregisters all `PhoneLines`. `RefreshAccount` re-registers a dropped line, ensures `./list_call` exists, and logs via `Export.FormatAccountLine(accountModel)` (lines 204–207) to `./list_call/account_{e.StatusCode}_refresh.txt`.
 
 ### `CallManyNumbers.cs`
 - Constructor instantiates `RegistManyAccounts(userAgent)` and subscribes `registEvent += RegistrationAccount`.
@@ -55,9 +55,9 @@ CallManyNumbers.callStartEvent  ──(200 OK, InCall, Operation=true)──► 
 ## Verified Implementation Caveats (Read-Only Observations)
 Documented for accuracy—**not modified** under the zero-code-modification rule:
 1. **`RegistOneAccount.cs:22`**: `CreateSoftPhone(20000, 205000, ...)` passes a max port (`205000`) above the valid UDP port ceiling (`65535`).
-2. **`RegistManyAccounts.cs:71`**: Loop condition `counter < AccountModels.Count - 1` skips the last account in the list.
+2. **`RegistManyAccounts.cs:70`**: Loop condition `counter < AccountModels.Count - 1` skips the last account in the list.
 3. **`RegistManyAccounts.cs:100-101, 80-84`**: `PhoneLines`, `SoftPhones`, and `isTaken` are accessed across concurrent `Task.Run` workers without locks.
-4. **`RegistManyAccounts.cs:208` vs `CallManyNumbers.cs:186`**: `RefreshAccount` invokes `RegistrationEvent(phoneLine, e)` with a raw `IPhoneLine`, whereas `RegistrationAccount` casts `sender` to `Tuple<IPhoneLine, ISoftPhone>`.
-5. **`TransferCalls.cs:44-45`**: `AcceptedCall.RemoveAt(0); AcceptedCall.RemoveAt(1);` shifts indices after the first removal (likely intended to be `RemoveAt(0)` twice). `speaker`, `connector`, and `mediaReceiver` fields are also never initialized in the constructor.
+4. **`RegistManyAccounts.cs:209` vs `CallManyNumbers.cs:185`**: `RefreshAccount` invokes `RegistrationEvent(phoneLine, e)` with a raw `IPhoneLine`, whereas `RegistrationAccount` casts `sender` to `Tuple<IPhoneLine, ISoftPhone>`.
+5. **`TransferCalls.cs:45-46`**: `AcceptedCall.RemoveAt(0); AcceptedCall.RemoveAt(1);` shifts indices after the first removal (likely intended to be `RemoveAt(0)` twice). `speaker`, `connector`, and `mediaReceiver` fields are also never initialized in the constructor.
 6. **`CallNumbers/startBTN.cs` & `startFromZeroBTN.cs`**: `CallManyNumbers.Operation` defaults to `false` and is never set to `true` by those commands; `RegistManyAccounts.Operation` is set to `true`.
 7. **Busy-wait timers**: `RegistOneAccount`, `RegistManyAccounts`, `CallOneNumber`, and `CallManyNumbers` use tight `while (stopwatch.ElapsedMilliseconds <= ...)` loops rather than `await Task.Delay(...)`.
