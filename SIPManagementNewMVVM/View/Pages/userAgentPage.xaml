@@ -26,7 +26,7 @@
                         <RowDefinition Height="2*"/>
                         <RowDefinition/>
                     </Grid.RowDefinitions>
-                    <TextBox Margin="4" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Visible" Foreground="White" FontSize="14" Style="{StaticResource MaterialDesignTextBox}" BorderBrush="White" BorderThickness="1"/>
+                    <TextBox Margin="4" Text="{Binding UserAgentText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Visible" Foreground="White" FontSize="14" Style="{StaticResource MaterialDesignTextBox}" BorderBrush="White" BorderThickness="1"/>
                     <Grid Grid.Row="1">
                         <Grid.RowDefinitions>
                             <RowDefinition/>
@@ -34,16 +34,16 @@
                             <RowDefinition/>
                             <RowDefinition/>
                         </Grid.RowDefinitions>
-                        <Button Content="Insert UserAgentText" Grid.Row="0" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Width="180"/>
+                        <Button Content="Insert UserAgentText" Command="{Binding InsertUseragentTextBTN}" Grid.Row="0" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Width="180"/>
                         <Button Visibility="Collapsed" Content="Insert AccountText" Grid.Row="1" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Width="180"/>
-                        <Button Content="Test All" Grid.Row="2" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Width="150"/>
+                        <Button Content="Test All" Command="{Binding TestAllBTN}" Grid.Row="2" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Width="150"/>
                         <Grid Grid.Row="3">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition/>
                                 <ColumnDefinition/>
                             </Grid.ColumnDefinitions>
-                            <Button Content="Resume" Grid.Column="0" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Width="80"/>
-                            <Button Content="Stop" Grid.Column="1" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Width="80"/>
+                            <Button Content="Resume" Command="{Binding ResumeBTN}" Grid.Column="0" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Width="80"/>
+                            <Button Content="Stop" Command="{Binding StopBTN}" Grid.Column="1" Style="{StaticResource MaterialDesignFlatButton}" Foreground="White" Width="80"/>
 
                         </Grid>
                     </Grid>
@@ -63,7 +63,7 @@
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="ThreadNumber" Style="{StaticResource TextBlockStyle}" />
-                        <TextBox  Grid.Column="1" Style="{StaticResource MaterialDesignTextBox}" Foreground="white" Height="50" Width="80" FontSize="14"/>
+                        <TextBox  Grid.Column="1" Text="{Binding ThreadNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignTextBox}" Foreground="white" Height="50" Width="80" FontSize="14"/>
                     </Grid>
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
@@ -71,7 +71,7 @@
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="RegistTimer" Style="{StaticResource TextBlockStyle}" />
-                        <TextBox  Grid.Column="1" Style="{StaticResource MaterialDesignTextBox}" Foreground="white" Height="50" Width="80" FontSize="14"/>
+                        <TextBox  Grid.Column="1" Text="{Binding RegistTimer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignTextBox}" Foreground="white" Height="50" Width="80" FontSize="14"/>
                     </Grid>
                     <Grid Grid.Row="2">
                         <Grid.ColumnDefinitions>
@@ -79,7 +79,7 @@
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="NumberToCall" Style="{StaticResource TextBlockStyle}" />
-                        <TextBox  Grid.Column="1" Style="{StaticResource MaterialDesignTextBox}" Foreground="white" Height="50" Width="80" FontSize="14"/>
+                        <TextBox  Grid.Column="1" Text="{Binding NumberToCall, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignTextBox}" Foreground="white" Height="50" Width="80" FontSize="14"/>
                     </Grid>
                     <Grid Grid.Row="3">
                         <Grid.ColumnDefinitions>
@@ -87,18 +87,18 @@
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="RingCall" Style="{StaticResource TextBlockStyle}" />
-                        <TextBox  Grid.Column="1" Style="{StaticResource MaterialDesignTextBox}" Foreground="white" Height="50" Width="80" FontSize="14"/>
+                        <TextBox  Grid.Column="1" Text="{Binding RingCall, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignTextBox}" Foreground="white" Height="50" Width="80" FontSize="14"/>
                     </Grid>
                     <Grid Grid.Row="4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="1.2*"/>
                         </Grid.ColumnDefinitions>
-                        <ComboBox Foreground="White" FontSize="16" SelectedIndex="0" Height="45" Width="70" Grid.Column="0" Style="{StaticResource MaterialDesignComboBox}">
+                        <ComboBox Foreground="White" FontSize="16" SelectedValue="{Binding TransportType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content" Height="45" Width="70" Grid.Column="0" Style="{StaticResource MaterialDesignComboBox}">
                             <ComboBoxItem>TCP</ComboBoxItem>
                             <ComboBoxItem>UDP</ComboBoxItem>
                         </ComboBox>
-                        <CheckBox Content="RegisterRequire" Foreground="White" Grid.Column="1" Style="{StaticResource MaterialDesignAccentCheckBox}" />
+                        <CheckBox Content="RegisterRequire" IsChecked="{Binding RegisterRequire, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Foreground="White" Grid.Column="1" Style="{StaticResource MaterialDesignAccentCheckBox}" />
                     </Grid>
                     <Grid Grid.Row="5">
                         <Grid.ColumnDefinitions>
@@ -106,7 +106,7 @@
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="ErrorHandler" Style="{StaticResource TextBlockStyle}" />
-                        <ComboBox Grid.Column="1" Foreground="White" FontSize="16" SelectedIndex="0" Height="45" Width="70" Style="{StaticResource MaterialDesignComboBox}">
+                        <ComboBox Grid.Column="1" Foreground="White" FontSize="16" SelectedValue="{Binding ErrorHandler, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content" Height="45" Width="Auto" HorizontalAlignment="Stretch" Style="{StaticResource MaterialDesignComboBox}">
                             <ComboBoxItem>Continue</ComboBoxItem>
                             <ComboBoxItem>Stop</ComboBoxItem>
                             <ComboBoxItem>Stop Without Accounts Errors</ComboBoxItem>
@@ -122,20 +122,21 @@
                 <RowDefinition/>
                 <RowDefinition Height="1.5*"/>
             </Grid.RowDefinitions>
-            <DataGrid Grid.Row="0" Margin="4">
+            <DataGrid Grid.Row="0" Margin="4" ItemsSource="{Binding UserAgentResults}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="UserAgent"/>
-                    <DataGridTextColumn Header="State"/>
+                    <DataGridTextColumn Header="UserAgent" Binding="{Binding UserAgent}"/>
+                    <DataGridTextColumn Header="State" Binding="{Binding _state}"/>
+                    <DataGridTextColumn Header="Reason" Binding="{Binding _reason}"/>
                 </DataGrid.Columns>
             </DataGrid>
-            <DataGrid Grid.Row="1" Margin="4">
+            <DataGrid Grid.Row="1" Margin="4" ItemsSource="{Binding CallResults}" SelectedItem="{Binding SelectedCallModel, Mode=TwoWay}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Number"/>
-                    <DataGridTextColumn Header="State"/>
+                    <DataGridTextColumn Header="Number" Binding="{Binding PhoneNumber}"/>
+                    <DataGridTextColumn Header="State" Binding="{Binding _CallState}"/>
                     <DataGridTemplateColumn Header="HangUp">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Button Content="HangUp"/>
+                                <Button Content="HangUp" Command="{Binding DataContext.HangUpBTN, RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

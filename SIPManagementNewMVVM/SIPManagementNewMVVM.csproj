@@ -105,6 +105,7 @@
     <Compile Include="Model\OzekiModels\RegistManyAccounts.cs" />
     <Compile Include="Model\OzekiModels\RegistOneAccount.cs" />
     <Compile Include="Model\OzekiModels\TransferCalls.cs" />
+    <Compile Include="Model\OzekiModels\UserAgentTester.cs" />
     <Compile Include="ViewModel\Pages\CallNumbersViewModel.cs" />
     <Compile Include="ViewModel\Pages\Command\CallNumbers\insertAccountTextBTN.cs" />
     <Compile Include="ViewModel\Pages\Command\CallNumbers\insertNumberTextBTN.cs" />
@@ -129,6 +130,7 @@
     <Compile Include="ViewModel\Pages\Command\TransferCalls\startBTN.cs" />
     <Compile Include="ViewModel\Pages\Command\TransferCalls\stopBTN.cs" />
     <Compile Include="ViewModel\Pages\Command\TransferCalls\unRegistBTN.cs" />
+    <Compile Include="ViewModel\Pages\Command\userAgents\hangUpBTN.cs" />
     <Compile Include="ViewModel\Pages\Command\userAgents\insertUseragentTextBTN.cs" />
     <Compile Include="ViewModel\Pages\Command\userAgents\resumeBTN.cs" />
     <Compile Include="ViewModel\Pages\Command\userAgents\stopBTN.cs" />

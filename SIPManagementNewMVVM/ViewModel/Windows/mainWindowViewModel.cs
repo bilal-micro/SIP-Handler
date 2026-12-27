@@ -39,7 +39,7 @@ namespace SIPManagementNewMVVM.ViewModel.Windows
                 new MainWindowItemList("SIP",new NavigationBTNS(this)),
                 new MainWindowItemList("Call Numbers",new NavigationBTNS(this)),
                 new MainWindowItemList("Transfer Calls",new NavigationBTNS(this)),
-                //new MainWindowItemList("User-Agent",new NavigationBTNS(this)),
+                new MainWindowItemList("User-Agent",new NavigationBTNS(this)),
             };
         }
 

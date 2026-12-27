@@ -379,3 +379,106 @@
 ## Needs Review
 - Spot-check `docs/flows/04_data_import_export_flow.excalidraw` in `excalidraw.com` or VS Code Excalidraw to verify the updated text wraps comfortably inside existing boxes.
 - Local `searcher` vector index for `SIP-Handler` remains uninitialized; index manually if semantic symbol search is desired later.
+
+
+---
+
+# Execution Summary — Implement User-Agent Engine, Commands & ViewModel Bindings (Logic Session)
+
+## What was done
+- Created `SIPManagementNewMVVM/Model/OzekiModels/UserAgentTester.cs` (398 lines) — a dedicated, thread-safe User-Agent testing engine using only verified Ozeki SDK APIs (`SoftPhoneFactory.CreateSoftPhone`, `PhoneLineConfiguration`, `RegisterPhoneLine`, `CreateCallObject`, `UnregisterPhoneLine`, `Close`), lock-free `Volatile` registration flag + `SafeCancel` (preventing late-callback `ObjectDisposedException`), `ConcurrentQueue` worker claiming, interruptible wait loops (`WaitHandle.WaitOne(50)`), `ConcurrentDictionary`-tracked active calls for `HangUp`, Dispatcher-marshaled `ObservableCollection` updates, `ErrorHandler` policies (`Continue`, `Stop`, `Stop Without Accounts Errors`), and password-redacted logging via `Export.FormatAccountLine(...)` under `./user_agent_tests/`.
+- Implemented `ICommand` in all 4 existing command stubs (`insertUseragentTextBTN.cs`, `testAllBTN.cs`, `resumeBTN.cs`, `stopBTN.cs`) and added `hangUpBTN.cs` for the Call Results `DataGrid` `HangUp` button.
+- Expanded `SIPManagementNewMVVM/ViewModel/Pages/userAgentsViewModel.cs` (370 lines) with `UserAgentText`, `ThreadNumber`, `RegistTimer`, `NumberToCall`, `RingCall`, `TransportType`, `RegisterRequire`, `ErrorHandler`, `UserAgentResults`, `CallResults`, `SelectedCallModel`, `IsRunning`, all 5 command properties, `LoadUserAgentsFromText`, `StartTest`, `StopTest`, `HangUpCall`, and safe optional `./account.txt` prefill (preserving existing `NumberModel` binding contract for `userAgentPage.xaml:164-174`).
+- Registered `UserAgentTester.cs` and `hangUpBTN.cs` in `SIPManagementNewMVVM/SIPManagementNewMVVM.csproj`.
+- Kept `"User-Agent"` commented out in `mainWindowViewModel.cs:42` until the UI handoff bindings land.
+- Created Logic plan `Plans/Logic/2026-12-27_10_54_TODO_PLAN.md` and UI handoff plan `Plans/Logic/2026-12-27_10_54_UI_PROMPT_PLAN.md` (strict Logic Planner isolation: zero `.xaml` files modified).
+- Passed static verification: `.csproj` XML well-formed with both new entries, balanced braces/parens/brackets across all 7 C# files, all files well under 600 lines, and zero plaintext `RegisterPassword` logging.
+
+## Changes made
+### Created
+- `SIPManagementNewMVVM/Model/OzekiModels/UserAgentTester.cs`
+- `SIPManagementNewMVVM/ViewModel/Pages/Command/userAgents/hangUpBTN.cs`
+- `Plans/Logic/2026-12-27_10_54_TODO_PLAN.md`
+- `Plans/Logic/2026-12-27_10_54_UI_PROMPT_PLAN.md`
+
+### Modified
+- `SIPManagementNewMVVM/ViewModel/Pages/Command/userAgents/insertUseragentTextBTN.cs`
+- `SIPManagementNewMVVM/ViewModel/Pages/Command/userAgents/testAllBTN.cs`
+- `SIPManagementNewMVVM/ViewModel/Pages/Command/userAgents/resumeBTN.cs`
+- `SIPManagementNewMVVM/ViewModel/Pages/Command/userAgents/stopBTN.cs`
+- `SIPManagementNewMVVM/ViewModel/Pages/userAgentsViewModel.cs`
+- `SIPManagementNewMVVM/SIPManagementNewMVVM.csproj`
+- `EXECUTION_SUMMARY.md`
+
+### UI / XAML Files Touched
+- **Zero** (`userAgentPage.xaml` bindings handed off via `Plans/Logic/2026-12-27_10_54_UI_PROMPT_PLAN.md`).
+
+## Needs Review
+1. **Apply XAML bindings (UI Chat Handoff):** Run `Plans/Logic/2026-12-27_10_54_UI_PROMPT_PLAN.md` in a UI chat to bind lines 28–141 of `userAgentPage.xaml`.
+2. **Enable `"User-Agent"` menu entry:** After XAML bindings are applied and verified, uncomment `mainWindowViewModel.cs:42`.
+3. **Confirm `ErrorHandler` semantics:** `"Stop Without Accounts Errors"` currently treats `401`, `403`, `404`, and `407` as account errors (continues) and stops on other `>= 400` status codes (e.g., `408`, `5xx`). Adjust if your VoIP provider expects a different code set.
+4. **Windows / Visual Studio compile & live SIP test:** No `msbuild`/`dotnet`/`mcs`/`csc` toolchain is installed in this Linux workspace; build and smoke-test on Windows with `lib/OzekiSDK.dll`.
+
+
+---
+
+# Execution Summary — Bind Remaining Controls on `userAgentPage.xaml` (UI Session)
+
+## What was done
+- Bound all remaining unbound controls in `SIPManagementNewMVVM/View/Pages/userAgentPage.xaml` (lines 29–142) to the newly implemented `userAgentsViewModel` properties/commands per `Plans/Logic/2026-12-27_10_54_UI_PROMPT_PLAN.md`:
+  - `UserAgentText` TextBox (`Mode=TwoWay`, `UpdateSourceTrigger=PropertyChanged`).
+  - Buttons: `Insert UserAgentText` -> `InsertUseragentTextBTN`, `Test All` -> `TestAllBTN`, `Resume` -> `ResumeBTN`, `Stop` -> `StopBTN` (collapsed `Insert AccountText` left untouched).
+  - Settings: `ThreadNumber`, `RegistTimer`, `NumberToCall`, `RingCall` TextBoxes; TCP/UDP `ComboBox` -> `TransportType` with `SelectedValuePath="Content"` (removed hardcoded `SelectedIndex="0"`); `RegisterRequire` `CheckBox` -> `RegisterRequire`; `ErrorHandler` `ComboBox` -> `ErrorHandler` with `SelectedValuePath="Content"` (removed `SelectedIndex="0"` and widened from `70` to `Auto`/`Stretch` so `"Stop Without Accounts Errors"` is not clipped).
+  - Top `DataGrid`: `ItemsSource="{Binding UserAgentResults}"`, `AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"`, columns `UserAgent`, `_state`, `_reason`.
+  - Middle `DataGrid`: `ItemsSource="{Binding CallResults}"`, `SelectedItem="{Binding SelectedCallModel, Mode=TwoWay}"`, readonly, columns `PhoneNumber`, `_CallState`, and `HangUp` template `Button` with `Command="{Binding DataContext.HangUpBTN, RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}"` (preserves row `NumberModel` parameter for `hangUpBTN`).
+- Preserved `DataContext="{StaticResource userAgentPage}"` (line 9), collapsed `Insert AccountText` button (line 38), and all 6 `NumberModel.AccountModel.SIPAccount.*` bindings including `PasswordBoxAssistant` masking on `x:Name="Password"` (lines 164–174) byte-for-byte.
+- Verified `userAgentPage.xaml` XML well-formedness via Python `xml.etree.ElementTree`; all `{Binding ...}` paths resolve to verified public members on `userAgentsViewModel`, `AccountModel`, `NumberModel`, or `SIPAccount`; file is 180 lines (well under 600).
+- Confirmed via `gitter.git_diff` that edits are restricted to `userAgentPage.xaml` lines 29–142 and no C#/Model/ViewModel/csproj/`mainWindowViewModel.cs` files were touched.
+- Created and completed UI execution plan `Plans/UI/2026-12-27_11_05_TODO_PLAN.md`.
+- Attempted `searcher.remap_files` on `SIPManagementNewMVVM/View/Pages/userAgentPage.xaml`; returned `No valid supported files to remap` (vector index uninitialized / `.xaml` unsupported).
+
+## Changes made
+### Created
+- `Plans/UI/2026-12-27_11_05_TODO_PLAN.md`
+
+### Modified
+- `SIPManagementNewMVVM/View/Pages/userAgentPage.xaml`
+- `EXECUTION_SUMMARY.md`
+
+### Deleted
+- None.
+
+### Backend / Logic Files Touched
+- **Zero** (`mainWindowViewModel.cs`, `userAgentsViewModel.cs`, `UserAgentTester.cs`, command classes, `Model/`, and `.csproj` were not modified in this session).
+
+## Needs Review / Manual Actions Required
+1. **Windows / Visual Studio Build & Live SIP Test:** No `msbuild`/`dotnet` toolchain exists in this Linux workspace — compile on Windows with `lib/OzekiSDK.dll` and smoke-test `userAgentPage` bindings, DataGrid columns, and the per-row `HangUp` button.
+2. **Enable `"User-Agent"` Menu Entry (Logic follow-up):** After verifying on Windows, uncomment `mainWindowViewModel.cs:42` (`new MainWindowItemList("User-Agent", new NavigationBTNS(this))`).
+3. **Numeric `TextBox` Binding Conversion:** `ThreadNumber`, `RegistTimer`, and `RingCall` bind to `int`; clearing/non-numeric input triggers standard WPF binding conversion errors until a valid integer is entered (ViewModel retains previous value). Expected without converter/validation rules.
+4. **Hidden `SelectedIndex="0"` Removal:** `TransportType` (`"TCP"`) and `ErrorHandler` (`"Continue"`) now drive initial ComboBox selection via `SelectedValue`; verify initial selection renders correctly in live Windows testing.
+5. **Optional Bottom Input Font Polish:** Lines 164–174 sibling SIP inputs remain `FontSize="11"` (Password is `12`) to keep diff strictly scoped; bump later if desired.
+
+
+---
+
+# Execution Summary — Enable User-Agent Menu Entry & Confirm Stop-Policy Codes (Logic Session)
+
+## What was done
+- Uncommented `new MainWindowItemList("User-Agent", new NavigationBTNS(this))` at `SIPManagementNewMVVM/ViewModel/Windows/mainWindowViewModel.cs:42`; the `"User-Agent"` navigation case already exists in `NavigationBTNS.cs:46-49` and the `userAgentPage.xaml` bindings are wired.
+- Confirmed `UserAgentTester.ShouldStopOnStatus(int statusCode)` (`UserAgentTester.cs:288-300`) policy for `"Stop Without Accounts Errors"`: status `< 400` never stops, `{401, 403, 404, 407}` are treated as account errors (continues), and any other `>= 400` (e.g., `408`, `5xx`) stops. No code change required — implemented provisional default accepted.
+- Created logic execution plan `Plans/Logic/2026-12-27_11_11_TODO_PLAN.md`.
+
+## Changes made
+### Created
+- `Plans/Logic/2026-12-27_11_11_TODO_PLAN.md`
+
+### Modified
+- `SIPManagementNewMVVM/ViewModel/Windows/mainWindowViewModel.cs`
+- `EXECUTION_SUMMARY.md`
+
+### UI / XAML Files Touched
+- **Zero.**
+
+## Needs Review / Manual Actions Required
+1. **Windows / Visual Studio Build & Live SIP Test:** No `msbuild`/`dotnet` toolchain exists in this Linux workspace — compile on Windows with `lib/OzekiSDK.dll` and smoke-test the enabled `User-Agent` menu entry.
+2. **Stop-Policy Code Set:** `{401, 403, 404, 407}` is confirmed for this session; adjust `ShouldStopOnStatus` later if your VoIP provider expects different account-error codes.
